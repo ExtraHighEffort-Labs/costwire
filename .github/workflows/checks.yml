@@ -1,4 +1,5 @@
 name: Checks
+run-name: Check CostWire on ${{ github.ref_name }}
 
 on:
   push:

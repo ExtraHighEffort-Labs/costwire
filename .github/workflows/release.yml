@@ -1,4 +1,5 @@
 name: Release
+run-name: Build CostWire on ${{ github.ref_name }}
 
 # A version tag creates a draft for manual verification on GitHub.
 on:
