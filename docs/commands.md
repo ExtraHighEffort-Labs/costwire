@@ -384,7 +384,7 @@ costwire doctor
 ```
 
 ```text
-ok       CostWire          0.1.106 on Node 24.16.0, win32 10.0.26300 (x64)
+ok       CostWire          0.1.107 on Node 24.16.0, win32 10.0.26300 (x64)
 ok       Settings files    none
 ok       Dashboard         not running
 ok       Keys are kept in  Windows data protection (encrypted)
@@ -420,5 +420,5 @@ To see which version you have:
 
 ```text
 $ costwire version
-0.1.106
+0.1.107
 ```

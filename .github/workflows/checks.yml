@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, macos-15, windows-latest]
         node: ["22.16.0", "24", "26"] # the oldest one that works, and the two that are maintained longest
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
@@ -84,7 +84,7 @@ jobs:
         include:
           - { os: ubuntu-latest, package: linux-x64 }
           - { os: ubuntu-24.04-arm, package: linux-arm64 }
-          - { os: macos-latest, package: macos-arm64 }
+          - { os: macos-15, package: macos-arm64 }
           - { os: macos-15-intel, package: macos-x64 }
           - { os: windows-latest, package: windows-x64 }
           - { os: windows-11-arm, package: windows-arm64 }

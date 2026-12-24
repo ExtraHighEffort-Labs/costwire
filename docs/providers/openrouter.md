@@ -9,7 +9,7 @@ This page helps you connect OpenRouter, so you see what each API key spends per 
 | Split by | API key, then model |
 | History | One year |
 | Key | Management key with three read-only permissions |
-| Tested | With made-up answers in the documented format. Not yet confirmed on a live account. |
+| Tested | With a live account, and with made-up answers in the documented format |
 
 ## Make the key
 

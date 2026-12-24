@@ -9,7 +9,7 @@ This page helps you connect Twilio, so you see what messages, calls and phone nu
 | Split by | Subaccount, then messages, carrier fees, calls, recordings, phone numbers and the rest |
 | History | 400 days |
 | Key | A restricted API key that can only read usage, or the Auth Token |
-| Tested | With made-up answers in the documented format. Not yet confirmed on a live account. |
+| Tested | With a live account, and with made-up answers in the documented format |
 
 ## Make the key
 

@@ -113,6 +113,7 @@ export default defineProvider({
   name: 'OpenAI',
   category: 'ai',
   billing: 'postpaid',
+  verified: 'live',
   hosts: ['api.openai.com'],
   credential: {
     type: 'Admin key',

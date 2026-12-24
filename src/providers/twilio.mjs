@@ -160,6 +160,7 @@ export default defineProvider({
   name: 'Twilio',
   category: 'messaging',
   billing: 'postpaid',
+  verified: 'live',
   hosts: ['api.twilio.com'],
   credential: {
     type: 'Restricted API key',

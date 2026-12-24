@@ -10,7 +10,7 @@ This page tells you how to report a wrong number, ask for something, or change t
 
 ## A number is wrong
 
-All providers were built from their official documentation. In an earlier version, the maker's own costs matched the real ones for seven providers. The part that reads them is new since then. So tell us when a month matches, too.
+All providers were built from their official documentation. Seven providers were read with real accounts of the maker, and for five of them the costs matched what the maker had compared with the real ones. So tell us when a month matches, too.
 
 1. Choose a month or a day that is over, and compare it with your invoice.
 2. Run `costwire doctor` and copy what it prints. It has no names, amounts or keys in it.
@@ -80,7 +80,7 @@ Keep it small and about one thing. For anything larger, open an issue first, so 
 4. Run `npm test`. It has to pass on Windows, macOS and Linux, with Node 22.16, 24 and 26. GitHub checks that for you.
 5. Open a pull request to the branch you started from. If that was `prod`, we move it to the next version before it is merged.
 
-When a version is released, `prod` moves on to the end of its release branch, and that commit gets the tag, such as `v0.1.106`.
+When a version is released, `prod` moves on to the end of its release branch, and that commit gets the tag, such as `v0.1.107`.
 
 You may use any tool to write the change, AI included. You are the one who sends it, so run it, read it and be able to explain it.
 

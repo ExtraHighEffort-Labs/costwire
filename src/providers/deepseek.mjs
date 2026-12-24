@@ -14,6 +14,7 @@ export default defineProvider({
   name: 'DeepSeek',
   category: 'ai',
   billing: 'prepaid',
+  verified: 'live',
   hosts: ['api.deepseek.com'],
   credential: {
     type: 'API key',

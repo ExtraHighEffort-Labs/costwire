@@ -96,8 +96,8 @@ Keys and settings that come from the environment are changed there.
 | | |
 |---|---|
 | Built from the provider's official documentation, tested with made-up answers in the documented format | All 25 |
-| Matched the real costs in an earlier version, before the part that reads them was rewritten | OpenAI, Claude, Twilio, OpenRouter, DeepSeek, ElevenLabs, Resend |
-| Compared with real costs in this version | None yet |
+| Read with a real account | OpenAI, Claude, Twilio, OpenRouter, DeepSeek, ElevenLabs, Resend |
+| The costs matched | OpenAI, Claude, Twilio, DeepSeek, and OpenRouter since December 2026. ElevenLabs and Resend report credits and emails, not costs |
 
 So check the numbers once. Compare a finished month with your invoice, and [tell us either way](../CONTRIBUTING.md#a-number-is-wrong).
 

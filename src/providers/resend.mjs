@@ -72,6 +72,7 @@ export default defineProvider({
   name: 'Resend',
   category: 'messaging',
   billing: 'quota',
+  verified: 'live',
   hosts: ['api.resend.com'],
   credential: {
     type: 'API key with Full access',

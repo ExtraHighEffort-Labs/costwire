@@ -2,6 +2,12 @@
 
 What is different in each version of CostWire. Before 1.0, a new version may change how things work. When it does, this page says so.
 
+## 0.1.107 (December 23, 2026)
+
+This first public release brings 25 provider integrations, CSV imports and a local dashboard for tracking costs by project. You can try it with sample data before you connect an account.
+
+CostWire now labels the seven integrations tested with live accounts — OpenAI, Claude, Twilio, OpenRouter, DeepSeek, ElevenLabs and Resend. Live testing does not guarantee that every invoice will match.
+
 ## 0.1.106 (December 23, 2026)
 
 - **Your own start page can show the dashboard** inside it, when you name that page in `COSTWIRE_FRAME_SITES`. [How](docs/configuration.md#inside-a-page-of-your-own)
@@ -9,9 +15,9 @@ What is different in each version of CostWire. Before 1.0, a new version may cha
 
 ## 0.1.105 (December 23, 2026)
 
-The first public version. The accounting, the storage and the dashboard are new. Data from 0.1.0 comes along by itself. The numbers between 0.1.0 and this one were never released.
+The accounting, the storage and the dashboard are new. Data from 0.1.0 comes along by itself. The numbers between 0.1.0 and this one were never released.
 
-In an earlier version, the maker's own costs matched the real ones for seven providers. The part that reads them is new since then. If you connect one, please [tell us whether a finished month matches](CONTRIBUTING.md#a-number-is-wrong).
+Seven providers were read with real accounts of the maker, and for five of them the costs matched what the maker had compared with the real ones. If you connect one, please [tell us whether a finished month matches](CONTRIBUTING.md#a-number-is-wrong).
 
 ### New
 

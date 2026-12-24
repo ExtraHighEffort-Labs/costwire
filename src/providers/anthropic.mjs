@@ -199,6 +199,7 @@ export default defineProvider({
   name: 'Claude',
   category: 'ai',
   billing: 'postpaid',
+  verified: 'live',
   hosts: ['api.anthropic.com'],
   credential: {
     type: 'Admin key',

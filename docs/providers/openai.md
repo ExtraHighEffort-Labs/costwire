@@ -9,7 +9,7 @@ This page helps you connect OpenAI, so you see what its API costs per day and pe
 | Split by | Project, then line item (model and token type) |
 | History | One year |
 | Key | Admin key with two read-only permissions |
-| Tested | With made-up answers in the documented format. Not yet confirmed on a live account. |
+| Tested | With a live account, and with made-up answers in the documented format |
 
 ## Make the key
 

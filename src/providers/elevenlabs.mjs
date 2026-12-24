@@ -115,6 +115,7 @@ export default defineProvider({
   name: 'ElevenLabs',
   category: 'ai',
   billing: 'quota',
+  verified: 'live',
   hosts: ['api.elevenlabs.io'],
   credential: {
     type: 'API key',

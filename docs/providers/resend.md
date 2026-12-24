@@ -9,7 +9,7 @@ This page helps you connect Resend, so you see how many emails each domain sends
 | Split by | Sending domain |
 | History | 30 days, which is all Resend keeps on most plans |
 | Key | An API key with Full access |
-| Tested | With made-up answers in the documented format. Not yet confirmed on a live account. |
+| Tested | With a live account, and with made-up answers in the documented format |
 
 ## Make the key
 

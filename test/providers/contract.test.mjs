@@ -56,15 +56,16 @@ test('every provider has a guide that names its variables, and official pages be
   }
 });
 
-test('no two providers read the same variable, and none claims to be tested on a live account', () => {
+test('no two providers read the same variable, and only those tried with a live account say so', () => {
   const seen = new Map();
   for (const p of ALL) {
     for (const env of new Set([...waysIn(p).flatMap((w) => w.fields.map((f) => f.env)), ...p.options.map((o) => o.env).filter(Boolean)])) {
       assert.ok(!seen.has(env), `${env} is used by ${seen.get(env)} and ${p.id}`);
       seen.set(env, p.id);
     }
-    assert.equal(p.verified, 'fixtures', p.id);
   }
+  // Read on December 23, 2026 with real accounts. Whoever adds one has done the same.
+  assert.deepEqual(ALL.filter((p) => p.verified !== 'fixtures').map((p) => `${p.id} ${p.verified}`).toSorted(), ['anthropic', 'deepseek', 'elevenlabs', 'openai', 'openrouter', 'resend', 'twilio'].map((id) => `${id} live`));
 });
 
 test('a pasted key is recognized as one provider at most', () => {

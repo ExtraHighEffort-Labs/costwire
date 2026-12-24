@@ -4,7 +4,7 @@ This page tells you what is planned for CostWire, roughly in this order, and wha
 
 ## Before version 1.0
 
-1. **Checks against real bills.** All 25 providers were built from official documentation, and this version has not been compared with real invoices yet. This matters most. [You can help](CONTRIBUTING.md#a-number-is-wrong).
+1. **Checks against real bills.** All 25 providers were built from official documentation, and only five have been compared with real costs. This matters most. [You can help](CONTRIBUTING.md#a-number-is-wrong).
 2. **More computers.** CostWire was built on Windows. For macOS, Linux and Docker there are automatic checks, but nobody has used it there every day yet.
 3. **Fixes from the first months.** Alerts that come too often, forecasts that are off, words that are hard to understand.
 

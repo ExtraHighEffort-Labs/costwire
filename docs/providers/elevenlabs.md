@@ -9,7 +9,7 @@ This page helps you connect ElevenLabs, so you see how many credits you use per 
 | Split by | API key, then product (or model, when billed by cost) |
 | History | 400 days |
 | Key | A restricted API key that can read your account and workspace |
-| Tested | With made-up answers in the documented format. Not yet confirmed on a live account. |
+| Tested | With a live account, and with made-up answers in the documented format |
 
 ## Make the key
 

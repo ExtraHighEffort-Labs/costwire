@@ -9,7 +9,7 @@ This page helps you connect Claude, so you see what its API costs per day, API k
 | Split by | API key, then model and token type. On Claude Enterprise: product, then model |
 | History | One year, but nothing before January 1, 2026 |
 | Key | Admin key, or a read-only Analytics API key on Claude Enterprise |
-| Tested | With made-up answers in the documented format. Not yet confirmed on a live account. |
+| Tested | With a live account, and with made-up answers in the documented format |
 
 ## Make the key
 

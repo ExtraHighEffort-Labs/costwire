@@ -105,6 +105,7 @@ export default defineProvider({
   name: 'OpenRouter',
   category: 'ai',
   billing: 'prepaid',
+  verified: 'live',
   hosts: ['openrouter.ai'],
   credential: {
     type: 'Management key',

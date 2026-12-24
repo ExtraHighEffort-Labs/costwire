@@ -9,7 +9,7 @@ This page explains what is in the totals you see, how sure they are, and how Cos
 - **At least this much.** If some days are missing, the total is a minimum, and CostWire names the days.
 - **Credits.** The large numbers are after credits: what you actually owe. The amount before credits is shown next to them where the two differ.
 - **Forecast.** The amount marked ≈ is what the period will probably come to: what was spent so far, plus your usual day for the time that is left, plus plans and fixed costs that are still due.
-- **Your invoice can differ.** In an earlier version, the maker's own costs matched the real ones for seven providers. The part that reads them is new since then. So compare your first month with your invoice.
+- **Your invoice can differ.** Seven providers were read with real accounts of the maker, and for five of them the costs matched what the maker had compared with the real ones. The others were tested with made-up answers only, so compare your first month with your invoice.
 
 To see where a total comes from, click the words under the big number, such as **100% reported**. You see how much is reported, estimated and so on. Choose one to see its lines, and click a line to see how it was worked out.
 
@@ -350,4 +350,4 @@ There is one exception, for scripts written for version 0.1.0. `costwire report 
 - **Your invoice can differ.** Tax, credits, negotiated prices and minimum charges are not in every provider's data. The page of each provider lists [what its figures leave out](providers.md).
 - **Figures arrive late.** Some providers finish a day within an hour, others need up to three days. Until then the day is settling, and it does not count for the usual day.
 - **There is no history** for providers that only show a balance. CostWire starts with its first reading.
-- **This version was not compared with a live account yet.** In an earlier version, the maker's own costs matched the real ones for seven providers. The part that reads them is new since then. Every integration was built from the official documentation and tested with made-up answers in the format it describes. If a figure does not match your bill, [please report it](../CONTRIBUTING.md#a-number-is-wrong).
+- **Most providers were not tried with a live account yet.** Seven providers were read with real accounts of the maker, and for five of them the costs matched what the maker had compared with the real ones. Every integration was built from the official documentation and tested with made-up answers in the format it describes. If a figure does not match your bill, [please report it](../CONTRIBUTING.md#a-number-is-wrong).

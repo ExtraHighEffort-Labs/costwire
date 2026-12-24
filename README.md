@@ -40,13 +40,13 @@ Or do it yourself in a few minutes:
 
 ### 1. Download and start
 
-The newest version is **0.1.106**. You don't need to install anything else.
+The newest version is **0.1.107**. You don't need to install anything else.
 
 | Your computer | Download | Start it |
 |---|---|---|
-| Windows | [Windows, 64-bit](https://github.com/ExtraHighEffort-Labs/costwire/releases/download/v0.1.106/costwire-0.1.106-windows-x64.zip) · [Windows on ARM](https://github.com/ExtraHighEffort-Labs/costwire/releases/download/v0.1.106/costwire-0.1.106-windows-arm64.zip) | Right-click the file, choose **Extract All**, then double-click `CostWire.cmd` in the new folder |
-| Mac | [Apple silicon](https://github.com/ExtraHighEffort-Labs/costwire/releases/download/v0.1.106/costwire-0.1.106-macos-arm64.tar.gz) · [Intel](https://github.com/ExtraHighEffort-Labs/costwire/releases/download/v0.1.106/costwire-0.1.106-macos-x64.tar.gz) | In a terminal: `cd ~/Downloads`, `tar -xf costwire-*.tar*`, then `./costwire/costwire` |
-| Linux | [64-bit](https://github.com/ExtraHighEffort-Labs/costwire/releases/download/v0.1.106/costwire-0.1.106-linux-x64.tar.gz) · [ARM](https://github.com/ExtraHighEffort-Labs/costwire/releases/download/v0.1.106/costwire-0.1.106-linux-arm64.tar.gz) | The same as on a Mac |
+| Windows | [Windows, 64-bit](https://github.com/ExtraHighEffort-Labs/costwire/releases/download/v0.1.107/costwire-0.1.107-windows-x64.zip) · [Windows on ARM](https://github.com/ExtraHighEffort-Labs/costwire/releases/download/v0.1.107/costwire-0.1.107-windows-arm64.zip) | Right-click the file, choose **Extract All**, then double-click `CostWire.cmd` in the new folder |
+| Mac | [Apple silicon](https://github.com/ExtraHighEffort-Labs/costwire/releases/download/v0.1.107/costwire-0.1.107-macos-arm64.tar.gz) · [Intel](https://github.com/ExtraHighEffort-Labs/costwire/releases/download/v0.1.107/costwire-0.1.107-macos-x64.tar.gz) | In a terminal: `cd ~/Downloads`, `tar -xf costwire-*.tar*`, then `./costwire/costwire` |
+| Linux | [64-bit](https://github.com/ExtraHighEffort-Labs/costwire/releases/download/v0.1.107/costwire-0.1.107-linux-x64.tar.gz) · [ARM](https://github.com/ExtraHighEffort-Labs/costwire/releases/download/v0.1.107/costwire-0.1.107-linux-arm64.tar.gz) | The same as on a Mac |
 
 The dashboard opens. If it doesn't, go to http://localhost:4321. Windows may warn you the first time, because CostWire is not signed: click **More info**, then **Run anyway**. [Steps for each system](docs/installation.md#without-node)
 
@@ -113,7 +113,7 @@ Not every service tells you the same. OpenAI reports every dollar, but Replicate
 
 Click any amount to see where it comes from. CostWire tells you which amounts a service **reported** and which it **estimated**. A day it could not read is shown as unknown, never as $0. [How the numbers are worked out](docs/accounting.md)
 
-CostWire was built and tried on Windows 11. Its automatic tests also run on Linux. The downloads for macOS, Linux and Windows on ARM, and the Docker image, have not been started on such a computer yet.
+We use CostWire on Windows 11. Our release workflow tests the downloads on Windows, macOS and Linux, on both x64 and ARM64. It also checks the Docker image.
 
 ## Are your keys safe?
 

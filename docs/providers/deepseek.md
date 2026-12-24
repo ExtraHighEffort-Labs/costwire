@@ -9,7 +9,7 @@ This page helps you connect DeepSeek, so you see how much of your balance is lef
 | Split by | Nothing: DeepSeek reports one balance per account |
 | History | Starts with your first reading |
 | Key | Any API key |
-| Tested | With made-up answers in the documented format. Not yet confirmed on a live account. |
+| Tested | With a live account, and with made-up answers in the documented format |
 
 ## Make the key
 

@@ -35,10 +35,10 @@ test('it promises what the adapter can do', () => {
 });
 
 test('every page begins with the same facts, and says how far it was tried', () => {
-  for (const id of PROVIDERS.keys()) {
+  for (const [id, { verified }] of PROVIDERS) {
     const page = readFileSync(`docs/providers/${id}.md`, 'utf8');
     for (const fact of ['Shows', 'Spend', 'Split by', 'History', 'Key', 'Tested']) assert.match(page, new RegExp(`^\\| ${fact} \\| \\S`, 'm'), `${id}: ${fact}`);
-    assert.match(page, /^\| Tested \| With made-up answers in the documented format\. Not yet confirmed on a live account\. \|$/m, id);
+    assert.ok(page.includes(verified === 'live' ? '\n| Tested | With a live account, and with made-up answers in the documented format |\n' : '\n| Tested | With made-up answers in the documented format. Not yet confirmed on a live account. |\n'), id);
     for (const heading of ['Connect it', 'What this key can do', 'When you change the key', 'Sources']) assert.match(page, new RegExp(`^## ${heading}$`, 'm'), `${id}: ${heading}`);
     assert.ok(existsSync(`test/providers/${id}.test.mjs`), `${id} has tests`);
   }
