@@ -97,6 +97,65 @@ test('Gemini API spend names the model and the project', async () => {
   ]);
 });
 
+const used = (r) => r.entries.map((e) => [e.item, e.kind, e.amount, e.quantity, e.measure]);
+
+test('says how much was used for the Gemini API, where a line is one SKU', async () => {
+  const sku = 'Generate content output token count gemini 2.5 flash short output text';
+  const line = (service, name, kind, amount, ...more) => row('2026-12-10', ...shop, service, name, 'USD', kind, amount, ...more);
+  const r = await sync(answer([
+    line('Gemini API', sku, 'regular', '0.4231', '169240', 'count', 'AAAA-1'),
+    line('Gemini API', sku, 'credit:PROMOTION', '-0.4231', '169240', 'count', 'AAAA-1'),
+    line('Vertex AI', 'Online prediction', 'regular', '1.5', '0.013458950', 'hour', 'AAAA-2'),
+    line('Vertex AI', 'Without a quantity', 'regular', '2', null, 'count', 'AAAA-3'),
+    line('Vertex AI', 'Without a unit', 'regular', '3', '7', null, 'AAAA-4'),
+    line('Vertex AI', 'Malformed', 'regular', '4', 'many', 'count', 'AAAA-5'),
+    line('Vertex AI', 'Not asked for', 'regular', '5'),
+    line('Cloud Run', null, 'regular', '6', '12', 'count', null), // several SKUs, each with its own price
+  ]));
+  assert.deepEqual(used(r), [
+    [`Gemini API, ${sku}`, 'usage', '0.4231', '169240', 'units'],
+    [`Gemini API, ${sku}`, 'credit', '-0.4231', null, null],
+    ['Vertex AI, Online prediction', 'usage', '1.5', '0.01345895', 'hours'],
+    ['Vertex AI, Without a quantity', 'usage', '2', null, null],
+    ['Vertex AI, Without a unit', 'usage', '3', null, null],
+    ['Vertex AI, Malformed', 'usage', '4', null, null],
+    ['Vertex AI, Not asked for', 'usage', '5', null, null],
+    ['Cloud Run', 'usage', '6', null, null],
+  ]);
+  assert.deepEqual(r.rejected, []);
+});
+
+test('two lines for one SKU add up what they used, unless one of them does not say it', async () => {
+  const both = async (...second) => used(await sync(answer([
+    row('2026-12-10', ...shop, 'Gemini API', 'Input', 'USD', 'regular', '0.5', '100', 'count', 'AAAA-1'),
+    row('2026-12-10', ...shop, 'Gemini API', 'Input', 'USD', null, ...second, 'AAAA-1'), // an old row without a cost type
+  ])));
+  assert.deepEqual(await both('0.25', '50', 'count'), [['Gemini API, Input', 'usage', '0.75', '150', 'units']]);
+  assert.deepEqual(await both('0', '50', 'count'), [['Gemini API, Input', 'usage', '0.5', '150', 'units']]);
+  assert.deepEqual(await both('0.25', null, null), [['Gemini API, Input', 'usage', '0.75', null, null]]);
+  assert.deepEqual(await both('0.25', '50', 'hour'), [['Gemini API, Input', 'usage', '0.75', null, null]]);
+});
+
+test('two SKUs with one description have no quantity, also when each has a day of its own', async () => {
+  const day = (date, amount, id) => row(date, ...shop, 'Gemini API', 'Cached input', 'USD', 'regular', amount, '100', 'count', id);
+  assert.deepEqual(used(await sync(answer([day('2026-12-11', '2', 'AAAA-1'), day('2026-12-10', '1', 'AAAA-1')]))).map((e) => e[3]), ['100', '100']);
+  assert.deepEqual(used(await sync(answer([day('2026-12-11', '2', 'AAAA-1'), day('2026-12-10', '1', 'BBBB-2')]))).map((e) => e[3]), [null, null]);
+});
+
+test('asks for quantities only when that cannot take a sync over its limit, and groups the same way', async () => {
+  const ask = async (more) => {
+    const r = await syncWith(google, [[TOKEN, token], [TABLE, { ...table, ...more }], [QUERY, answer([])]], setup);
+    return JSON.parse(r.calls[2].body).query;
+  };
+  const plain = await ask({}); // the size is not known
+  assert.doesNotMatch(plain, /usage\.amount/);
+  const counted = await ask({ numBytes: '5000000000' }); // twice that is the limit of 10 GB
+  assert.match(counted, /amount_in_pricing_units.* AS quantity,\n {2}MAX\(t\.usage\.pricing_unit\) AS pricing_unit,\n {2}IF\(COUNT\(DISTINCT t\.sku\.id\) = 1, MAX\(t\.sku\.id\), NULL\) AS sku_id\nFROM/);
+  assert.equal(counted.replace(/ AS total,[^]*AS sku_id\n/, ' AS total\n'), plain); // nothing else is different
+  assert.equal(await ask({ numBytes: '5000000001' }), plain);
+  assert.equal(await ask({ numBytes: '4999999999', streamingBuffer: { estimatedBytes: '2' } }), plain);
+});
+
 test('waits for the query, then reads every page', async () => {
   const pages = {
     first: answer([row('2026-12-20', ...shop, 'Cloud Run', null, 'USD', 'regular', '0.3')], { pageToken: 'page_2' }),

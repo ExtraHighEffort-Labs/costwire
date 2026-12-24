@@ -7,6 +7,7 @@ This page helps you connect AWS, so you see what each account and service costs 
 | Shows | Spend, fees, taxes, credits and refunds per day |
 | Spend | Reported by AWS Cost Explorer, in US dollars |
 | Split by | Account or cost allocation tag, then service |
+| Quantities | None. For a whole service, AWS adds up hours, GB and requests in one number |
 | History | Up to 13 months |
 | Key | Access key of an IAM user with one permission |
 | Reading costs | $0.01 per request, about $0.60 a month |

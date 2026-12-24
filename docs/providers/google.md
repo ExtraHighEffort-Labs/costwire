@@ -9,6 +9,7 @@ Setting this up takes several steps in Google Cloud, and Google needs a few hour
 | Shows | Spend, discounts, credits, taxes and corrections per day |
 | Spend | Reported by Google in its billing export, in your billing currency |
 | Split by | Project, then service. The Gemini API and Vertex AI also by model |
+| Quantities | For the Gemini API and Vertex AI, in Google's units, while the export is at most half as large as a sync may read (5 GB unless you change that). None for other services, credits and taxes, and when two products have the same name |
 | History | From the start of the month before you turn on the export |
 | Key | Service account key with two BigQuery roles |
 | Reading costs | Free for most accounts |

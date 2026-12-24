@@ -118,6 +118,14 @@ test('every charge type gets its own kind, and usage is not counted twice', asyn
   ]);
 });
 
+test('gives no quantity, because AWS adds up different units for a service', async () => {
+  const mixed = group('111122223333', 'Amazon Elastic Compute Cloud - Compute', '100');
+  mixed.Metrics.UsageQuantity = { Amount: '173842.5440074444', Unit: 'N/A' };
+  const r = await sync(page([day('2026-12-01', mixed)]));
+  assert.deepEqual(r.entries.map((e) => [e.amount, e.quantity, e.measure]), [['100', null, null]]);
+  assert.equal(aws.can.counts, undefined);
+});
+
 test('sends two signed reports, in the shape AWS documents', async () => {
   const r = await sync(page([]));
   const [who, usage, all] = r.calls;

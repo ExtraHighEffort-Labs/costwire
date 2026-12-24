@@ -9,6 +9,7 @@ xAI's own pages now also call the company SpaceXSI.
 | Shows | Spend per day, prepaid credit left and how long it lasts, top-ups |
 | Spend | Reported by xAI, in US dollars |
 | Split by | API key, then model |
+| Quantities | None. Per model, xAI adds up input, output and other units that have different prices |
 | History | Up to a year |
 | Key | Management key |
 | Tested | With made-up answers in the documented format. Not yet confirmed on a live account. |

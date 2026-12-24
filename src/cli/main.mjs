@@ -19,6 +19,7 @@ import { backup, bring, restore, sync } from './data.mjs';
 import { doctor } from './doctor.mjs';
 import { accounts, report, sources } from './look.mjs';
 import { autostart, demo as showDemo, start, stop } from './run.mjs';
+import { why } from './why.mjs';
 import { plain, terminal } from './text.mjs';
 
 const ISSUES = 'https://github.com/ExtraHighEffort-Labs/costwire/issues';
@@ -66,6 +67,20 @@ export const COMMANDS = {
       ...DEMO, ...DATA,
     },
   },
+  why: {
+    usage: '[ALERT]', about: 'Why spending changed: unusual days, or any two periods', args: 1, opens: 'look', run: why,
+    more: 'Without a period, it explains the open alerts about unusual spend, or only the one with this number.\nWith a period, it compares that with the one before it, or with the days of --against.',
+    options: {
+      ...PERIOD,
+      month: { value: '2026-12', about: 'One month' },
+      against: { value: 'DAYS', about: 'What to compare with: 2026-11, 2025, a day, or 2026-10-01..2026-10-15' },
+      project: { value: 'NAME', multiple: true, about: 'Only this project; can be repeated' },
+      provider: { value: 'NAME', multiple: true, about: 'Only this provider; can be repeated' },
+      account: { value: 'NAME', multiple: true, about: 'Only this account; can be repeated' },
+      currency: { value: 'CODE', about: 'Convert to this currency; "none" keeps each its own' },
+      ...JSON_OUT, ...DEMO, ...DATA,
+    },
+  },
   accounts: { about: 'Every account: when it was read, and what went wrong', options: { ...JSON_OUT, ...DEMO, ...DATA }, opens: 'look', run: accounts },
   sources: { about: 'What each bill is split by, and the project it counts toward', options: { ...JSON_OUT, ...DEMO, ...DATA }, opens: 'look', run: sources },
   import: {
@@ -90,7 +105,7 @@ export const COMMANDS = {
   autostart: { usage: 'on|off|status', about: 'Start CostWire when you sign in', args: 1, options: { port: PAGE.port, ...DATA }, run: autostart },
   doctor: { about: 'Check the data, the keys and the setup', options: { ...JSON_OUT, ...DATA }, run: doctor },
 };
-const GROUPS = [['Dashboard', ['start', 'stop', 'demo', 'autostart']], ['Look', ['report', 'accounts', 'sources']], ['Data', ['sync', 'import', 'backup', 'restore', 'doctor']]];
+const GROUPS = [['Dashboard', ['start', 'stop', 'demo', 'autostart']], ['Look', ['report', 'why', 'accounts', 'sources']], ['Data', ['sync', 'import', 'backup', 'restore', 'doctor']]];
 
 // ---- Help ------------------------------------------------------------------------------------
 

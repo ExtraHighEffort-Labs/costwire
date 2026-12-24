@@ -398,3 +398,9 @@ test('recognizes a personal access token by its documented shape', () => {
   assert.ok(!looksLike(`doo_v1_${'0a'.repeat(32)}`));
   assert.ok(!looksLike('dop_v1_short'));
 });
+
+test('the number of resources in a project is not what was used, so no amount has a quantity', async () => {
+  const r = await syncWith(digitalocean, routes({ 'GET /billing/my/costs': { periods: [day('2026-12-20', [{ ...item('Harbor', '80.00', '-5.00'), resource_count: 12 }])] } }));
+  assert.deepEqual(r.entries.map((e) => [e.kind, e.amount, e.quantity, e.measure]), [['usage', '80', null, null], ['discount', '-5', null, null]]);
+  assert.equal(digitalocean.can.counts, undefined);
+});

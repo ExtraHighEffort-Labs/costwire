@@ -249,3 +249,13 @@ test('recognizes MiniMax keys and nothing else', () => {
   assert.ok(looksLike(`sk-api-${'aB3-_'.repeat(8)}`) && looksLike(`sk-cp-${'aB3-_'.repeat(8)}`));
   for (const other of ['sk-api-short', `sk-${'0f'.repeat(16)}`, `sk-or-v1-${'0f'.repeat(32)}`, `sk-ant-api03-${'aB3'.repeat(20)}`]) assert.ok(!looksLike(other));
 });
+
+test('gives no quantity, because one line can hold fees with different prices', async () => {
+  const r = await syncWith(minimax, [[BALANCE, admin], [COSTS, page([bucket(
+    '2026-12-19',
+    cost(money('3', '3', '0', '3'), { fee_id: 'US-TEXT-1', quantity: '1000000' }),
+    cost(money('3', '3', '0', '3'), { fee_id: 'US-TEXT-2', quantity: '500000' }), // twice the price
+  )])]]);
+  assert.deepEqual(r.entries.map((e) => [e.item, e.amount, e.quantity, e.measure]), [['MiniMax-M4, Output Tokens', '6', null, null]]);
+  assert.equal(minimax.can.counts, undefined);
+});

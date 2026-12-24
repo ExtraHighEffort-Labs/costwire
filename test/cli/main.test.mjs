@@ -10,7 +10,7 @@ test('help lists every command, and each command its options', async () => {
   const { code, out } = await costwire(['help']);
   assert.equal(code, 0);
   const names = [...out.matchAll(/^ {2}(\w+) {2,}\S/gm)].map((m) => m[1]);
-  assert.deepEqual(names, ['start', 'stop', 'demo', 'autostart', 'report', 'accounts', 'sources', 'sync', 'import', 'backup', 'restore', 'doctor']);
+  assert.deepEqual(names, ['start', 'stop', 'demo', 'autostart', 'report', 'why', 'accounts', 'sources', 'sync', 'import', 'backup', 'restore', 'doctor']);
   assert.deepEqual([(await costwire(['--help'])).out, (await costwire(['-h'])).out], [out, out]);
   for (const name of names) {
     const about = await costwire(['help', name]);

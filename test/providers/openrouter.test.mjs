@@ -266,3 +266,8 @@ test('recognizes an OpenRouter key and nothing else', () => {
   assert.ok(looksLike(`sk-or-v1-${'0f'.repeat(32)}`));
   for (const other of [`sk-${'0f'.repeat(16)}`, 'sk-or-v1-short', `sk-ant-admin01-${'0f'.repeat(32)}`]) assert.ok(!looksLike(other));
 });
+
+test('counts no tokens: one amount can be for several kinds of them, and for web search and fees', async () => {
+  const r = await syncWith(openrouter, routes({ 'POST /analytics/query': answer([{ ...row('2026-12-21', 'harbor-web', 'openai/gpt-5.6-luna', 1.1, 0.4), tokens_total: '6331', request_count: '6' }]) }));
+  assert.deepEqual(r.entries.map((e) => [e.kind, e.amount, e.quantity, e.measure]), [['usage', '1.1', null, null], ['memo', '0.4', null, null]]);
+});

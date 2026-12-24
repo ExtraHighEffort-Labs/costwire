@@ -2,6 +2,8 @@
 
 **CostWire shows what each of your apps costs.** It reads the bills of the services you use, such as OpenAI, Claude, AWS, Vercel and Twilio, and adds them up per app. You see what you spent, what the month will come to, and when prepaid credit runs out.
 
+**What made the bill jump?** Open an unusual spending alert or compare two periods in **Spend → What changed**. Trace the difference to a project, account, model or key. When a provider reports quantities, CostWire can separate changes in usage from changes in unit price. [Try it in the terminal](docs/commands.md#why) with `costwire why --demo`.
+
 It is free and open source, and it runs on your own computer. There is no account to create, and you don't have to change the code of your apps.
 
 <picture>
@@ -15,6 +17,8 @@ It is free and open source, and it runs on your own computer. There is no accoun
 
 ## Quick start
 
+**Updating from an earlier version?** CostWire backs up and converts the database on first start. Keep that backup to [return to an older version](docs/installation.md#go-back-to-an-older-version).
+
 ### Let your coding agent set it up
 
 Do you use Claude Code, Codex, Cursor or another coding agent on your computer? Paste this into it:
@@ -22,6 +26,8 @@ Do you use Claude Code, Codex, Cursor or another coding agent on your computer? 
 ```text
 Set up CostWire on this computer. It is a local dashboard that shows what my API and cloud services cost per app.
 Repository: https://github.com/ExtraHighEffort-Labs/costwire (branch prod)
+
+If CostWire is already installed, stop and ask before upgrading. Explain the database conversion and verify a backup first.
 
 1. Check that I have Git and Node.js 22.16 or newer. If something is missing, tell me and ask before you install it.
 2. Ask me which folder to use. Clone the repository there, then read README.md and docs/installation.md. There is nothing to build and no package to install.
@@ -40,15 +46,15 @@ Or do it yourself in a few minutes:
 
 ### 1. Download and start
 
-The newest version is **0.1.107**. You don't need to install anything else.
+The newest version is **0.1.110**. You don't need to install anything else.
 
 | Your computer | Download | Start it |
 |---|---|---|
-| Windows | [Windows, 64-bit](https://github.com/ExtraHighEffort-Labs/costwire/releases/download/v0.1.107/costwire-0.1.107-windows-x64.zip) · [Windows on ARM](https://github.com/ExtraHighEffort-Labs/costwire/releases/download/v0.1.107/costwire-0.1.107-windows-arm64.zip) | Right-click the file, choose **Extract All**, then double-click `CostWire.cmd` in the new folder |
-| Mac | [Apple silicon](https://github.com/ExtraHighEffort-Labs/costwire/releases/download/v0.1.107/costwire-0.1.107-macos-arm64.tar.gz) · [Intel](https://github.com/ExtraHighEffort-Labs/costwire/releases/download/v0.1.107/costwire-0.1.107-macos-x64.tar.gz) | In a terminal: `cd ~/Downloads`, `tar -xf costwire-*.tar*`, then `./costwire/costwire` |
-| Linux | [64-bit](https://github.com/ExtraHighEffort-Labs/costwire/releases/download/v0.1.107/costwire-0.1.107-linux-x64.tar.gz) · [ARM](https://github.com/ExtraHighEffort-Labs/costwire/releases/download/v0.1.107/costwire-0.1.107-linux-arm64.tar.gz) | The same as on a Mac |
+| Windows | [Windows, 64-bit](https://github.com/ExtraHighEffort-Labs/costwire/releases/download/v0.1.110/costwire-0.1.110-windows-x64.zip) · [Windows on ARM](https://github.com/ExtraHighEffort-Labs/costwire/releases/download/v0.1.110/costwire-0.1.110-windows-arm64.zip) | Right-click the file, choose **Extract All**, then double-click `CostWire.cmd` in the new folder |
+| Mac | [Apple silicon](https://github.com/ExtraHighEffort-Labs/costwire/releases/download/v0.1.110/costwire-0.1.110-macos-arm64.tar.gz) · [Intel](https://github.com/ExtraHighEffort-Labs/costwire/releases/download/v0.1.110/costwire-0.1.110-macos-x64.tar.gz) | In a terminal: `cd ~/Downloads`, `tar -xf costwire-*.tar*`, then `./costwire/costwire` |
+| Linux | [64-bit](https://github.com/ExtraHighEffort-Labs/costwire/releases/download/v0.1.110/costwire-0.1.110-linux-x64.tar.gz) · [ARM](https://github.com/ExtraHighEffort-Labs/costwire/releases/download/v0.1.110/costwire-0.1.110-linux-arm64.tar.gz) | The same as on a Mac |
 
-The dashboard opens. If it doesn't, go to http://localhost:4321. Windows may warn you the first time, because CostWire is not signed: click **More info**, then **Run anyway**. [Steps for each system](docs/installation.md#without-node)
+The dashboard opens. If it doesn't, go to http://localhost:4321. The Windows app is unsigned. [Verify your download](docs/installation.md#check-the-download) before opening it. [Steps for each system](docs/installation.md#without-node)
 
 You have [Node.js](https://nodejs.org) 22.16 or newer and prefer the source code? That needs no installation either:
 
@@ -83,6 +89,7 @@ In CostWire, an app is a **project**. Costs that carry the same name at differen
 | You want to know | Where to look |
 |---|---|
 | What did I spend this month, and what will it come to? | **Overview** |
+| What changed between two periods? | **Spend → What changed** |
 | Why was that day so expensive? | **Spend**. Click the day in the chart |
 | What does this app cost? | **Projects** |
 | When does my prepaid credit run out? | **Overview** and **Accounts** |

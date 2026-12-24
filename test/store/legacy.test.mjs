@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { findLegacy, importLegacy } from '../../src/store/legacy.mjs';
@@ -12,8 +12,13 @@ import { dollars, spent, testApp } from '../helpers/app.mjs';
 import { keyring } from '../helpers/cli.mjs';
 import { adoptEnvironment, hasRoomForOld } from '../../src/app/accounts.mjs';
 import { openAlerts, refreshAlerts } from '../../src/app/alerts.mjs';
+import { comparePeriods } from '../../src/app/change.mjs';
+import { restoreBackup } from '../../src/app/backups.mjs';
+import { importCharges } from '../../src/app/imports.mjs';
 import { spend } from '../../src/app/spend.mjs';
 import { plainly } from '../helpers/scenes.mjs';
+import { MIGRATIONS } from '../../src/store/schema.mjs';
+import { eachDay } from '../../src/engine/days.mjs';
 import { groupBy } from '../../src/engine/figures.mjs';
 import { toDecimal } from '../../src/engine/money.mjs';
 import { PROVIDERS } from '../../src/providers/index.mjs';
@@ -235,6 +240,57 @@ test('an import that fails halfway leaves nothing behind', (t) => {
   for (const table of ['accounts', 'entries', 'readings', 'imports', 'projects']) assert.equal(app.store.get(`SELECT COUNT(*) AS n FROM ${table}`).n, 0, table);
   app.store.db.exec('DROP TRIGGER stop');
   assert.equal(importLegacy(app, legacy).lines, 10, 'and trying again works');
+});
+
+test('days Resend had forgotten when 0.1.0 read it are unknown, not days without an email', (t) => {
+  // 0.1.0 asked for 90 days every time and kept only the answer. Resend has 30: from November 11 to December 10.
+  const emails = (date, amount) => ({ provider: 'resend', date, metric: 'emails', amount, sourceId: 'example.com', sourceName: 'example.com' });
+  const claimed = { ...old.status.openai, coverageFrom: '2026-09-11' };
+  const known = (usage) => {
+    const app = testApp({ now: '2026-12-10T10:00:00Z' });
+    importLegacy(app, findLegacy(folder(t, { 'costs.json': { ...old, usage, status: { openai: claimed, resend: claimed } } })));
+    const from = (provider) => ({ ...app.store.get('SELECT MIN(c.day) AS first, COUNT(*) AS days, s.history_from AS since FROM accounts a JOIN coverage c ON c.account_id = a.id JOIN account_sync s ON s.account_id = a.id WHERE a.provider = ?', provider) });
+    return { app, from };
+  };
+  const { app, from } = known([emails('2026-11-20', 4), emails('2026-11-30', 3), emails('2026-12-02', 41)]);
+  assert.deepEqual(from('resend'), { first: '2026-11-11', days: 30, since: '2026-11-11' });
+  assert.deepEqual(from('openai'), { first: '2026-09-11', days: 91, since: '2026-09-11' }, 'OpenAI forgets nothing in that time');
+  assert.equal(spent(app, { ...DECEMBER, unit: 'emails' }), '41');
+  const { changes, certainty } = plainly(comparePeriods(app, { month: '2026-11', against: '2026-10' }));
+  assert.deepEqual(changes.filter((c) => c.unit === 'emails'), [], '7 emails in the days that are known are not 7 more than in October');
+  assert.ok(certainty.some((text) => /Resend.* left out on both sides, because not every one of these days is known in full/.test(text)), certainty.join('\n'));
+  assert.equal(from('anthropic').since, null, 'nothing was said about it, so the next sync reads all there is');
+  // An email it still had from before that shows how far it went back.
+  assert.deepEqual(known([emails('2026-11-05', 2), emails('2026-12-02', 41)]).from('resend'), { first: '2026-11-05', days: 36, since: '2026-11-05' });
+  // One from before the 90 days was left over from an earlier read. It says nothing about the days after it.
+  assert.deepEqual(known([emails('2026-09-01', 2), emails('2026-12-02', 41)]).from('resend'), { first: '2026-09-01', days: 31, since: '2026-09-01' });
+});
+
+test('a file that said more than what 0.1.0 claimed to know counts after the update', async (t) => {
+  const dir = folder(t);
+  let app = testApp({ dataDir: dir, now: '2026-12-10T10:00:00Z', migrations: MIGRATIONS.slice(0, 2) });
+  importLegacy(app, findLegacy(folder(t, { 'costs.json': { ...old, status: { resend: { ...old.status.openai, coverageFrom: '2026-09-11' } } } })));
+  const { id, uid } = app.store.get("SELECT id, uid FROM accounts WHERE provider = 'resend'");
+  // As versions up to 0.1.109 brought it in.
+  app.store.write(() => { for (const day of eachDay('2026-09-11', '2026-11-10')) app.store.insert('coverage', { account_id: id, day, state: 'complete', checked_at: '2026-12-10T09:00:00.000Z' }); });
+  await importCharges(app, { text: 'Date,Description,Cost,Currency\n2026-08-20,Plan,10.00,USD\n2026-10-15,Plan,25.00,USD\n', account: uid, file: 'resend.csv' });
+  const range = { from: '2026-08-01', to: '2026-10-31', filter: (c) => c.provider === 'resend' };
+  assert.equal(spent(app, range), '10', 'October 15 was taken for a day without a charge');
+  await app.close();
+  const backup = path.join(folder(t), 'before.db');
+  copyFileSync(path.join(dir, 'costwire.db'), backup);
+  for (const time of ['first', 'second']) {
+    app = testApp({ dataDir: dir, now: '2026-12-11T10:00:00Z' });
+    assert.equal(spent(app, range), '35', time);
+    assert.equal(app.store.get("SELECT reason FROM coverage WHERE account_id = ? AND day = '2026-10-15'", id).reason, 'file');
+    assert.equal(app.store.get("SELECT COUNT(*) AS n FROM coverage WHERE account_id = ? AND day BETWEEN '2026-10-16' AND '2026-11-10'", id).n, 0);
+    assert.equal(app.store.meta('count_files'), null, 'once is enough');
+    if (time === 'second') {
+      await restoreBackup(app, backup);
+      assert.equal(spent(app, range), '35', 'and at once after a backup from before was restored');
+    }
+    await app.close();
+  }
 });
 
 test('the first sync after the upgrade goes on where 0.1.0 stopped', async (t) => {

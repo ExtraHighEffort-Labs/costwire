@@ -7,6 +7,7 @@ This page helps you connect GitHub, so you see what Actions, Copilot, storage an
 | Shows | Spend and discounts per day |
 | Spend | Reported by GitHub, in US dollars |
 | Split by | Repository, then product |
+| Quantities | What was used, in GitHub's units, such as minutes. None for discounts, licenses and seats, and when GitHub rounded the number so that it does not fit the amount |
 | History | 400 days |
 | Key | Fine-grained personal access token with one read-only permission |
 | Tested | With made-up answers in the documented format. Not yet confirmed on a live account. |

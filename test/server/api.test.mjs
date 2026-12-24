@@ -395,7 +395,7 @@ test('a read-only copy never says whose an account is, what it is read with, or 
   const s = await serving(t, app);
   t.after(() => PROVIDERS.delete('guild'));
   // As a provider answers that names an account by the e-mail address of its owner.
-  const says = (n) => ({ identity: { id: `account-id-${n}`, label: 'jane.owner@private.example' }, sources: [project(`p${n}`, 'Harbor')], entries: daily('2026-12-01', '2026-12-10', `p${n}`, '1'), gaps: [{ what: 'credits', why: 'HTTP 500 for jane.owner@private.example' }] });
+  const says = (n) => ({ identity: { id: `account-id-${n}`, label: 'jane.owner@private.example' }, sources: [project(`p${n}`, 'Harbor')], entries: [...daily('2026-12-01', '2026-12-10', `p${n}`, '1'), charge('2026-12-09', `p${n}`, '40')], gaps: [{ what: 'credits', why: 'HTTP 500 for jane.owner@private.example' }] });
   Object.assign(app.answers, { 'key-one-abcdef1111': says(1), 'key-two-abcdef2222': says(2) });
   await s.post('/accounts', { provider: 'orbit', values: { key: 'key-one-abcdef1111' } });
   const { account } = await s.post('/accounts', { provider: 'guild', values: { key: 'key-two-abcdef2222' }, options: { org: 'option-from-the-page' } });
@@ -418,10 +418,12 @@ test('a read-only copy never says whose an account is, what it is read with, or 
   const [budget] = await s.get('/budgets');
   const { open } = await s.get('/alerts');
   assert.ok(open.some((a) => a.kind === 'sync') && open.every((a) => a.kind in ALERT_KINDS));
+  const spikes = open.filter((a) => a.kind === 'spike').map((a) => a.id);
+  assert.equal(spikes.length, 1);
   const reports = (await s.get('/reports')).map((r) => r.id);
   const ids = { accounts: [account], projects: [first.key], budgets: [budget.uid], records: [line], alerts: open.map((a) => a.id), reports };
   const addresses = ROUTE_LIST.filter((r) => r.method === 'GET').flatMap(({ path: route }) => {
-    const many = (route.includes(':') ? ids[route.split('/')[3]] : [null]) ?? [];
+    const many = (route.endsWith('/investigation') ? spikes : route.includes(':') ? ids[route.split('/')[3]] : [null]) ?? [];
     return many.flatMap((id) => (route.endsWith('/:kind/file') ? ['?format=csv', '?format=json'] : ['']).map((query) => ({ route, target: `${route.replace(/:\w+/, id)}${query}` })));
   });
   const seen = new Set();

@@ -216,3 +216,23 @@ test('a workspace without usage is covered, with nothing in it', async () => {
   assert.deepEqual([r.entries, r.sources, r.gaps, r.rejected], [[], [], [], []]);
   assert.deepEqual(r.covered.map((c) => [c.from, c.to, c.state]), [['2026-12-01', '2026-12-22', 'complete']]);
 });
+
+test('every estimate has the usage it was worked out from', async () => {
+  const r = await syncWith(railway, routes({
+    Usage: usage({
+      '2026-12-20': [line('CPU_USAGE', 1234.5), line('MEMORY_USAGE_GB', 2048), line('DISK_USAGE_GB', 14400), line('BACKUP_USAGE_GB', 2880), line('NETWORK_TX_GB', 3.2)],
+      '2026-12-21': [line('NETWORK_TX_GB', 1, 'proj_1', 'env_3'), line('NETWORK_TX_GB', 2.5, 'proj_1', 'env_closed'), line('CPU_USAGE', 0)], // two environments that count with the project
+      '2026-12-22': [line('NETWORK_TX_GB', 'much'), line('NETWORK_TX_GB', null)],
+    }),
+  }));
+  assert.deepEqual(r.entries.map((e) => [e.day.slice(8), e.item, e.amount, e.quantity, e.measure]), [
+    ['20', 'CPU', '0.571527778', '1234.5', 'vCPU minutes'],
+    ['20', 'Memory', '0.474074074', '2048', 'GB minutes'],
+    ['20', 'Volume storage', '0.05', '14400', 'GB minutes'],
+    ['20', 'Volume backups', '0.01', '2880', 'GB minutes'],
+    ['20', 'Network egress', '0.16', '3.2', 'GB'],
+    ['21', 'Network egress', '0.175', '3.5', 'GB'], // 3.5 × $0.05
+  ]);
+  // Here the usage is the amount, so what cannot be read is missing from both.
+  assert.deepEqual(r.rejected.map((x) => [x.day, x.item]), [['2026-12-22', 'Network egress'], ['2026-12-22', 'Network egress']]);
+});

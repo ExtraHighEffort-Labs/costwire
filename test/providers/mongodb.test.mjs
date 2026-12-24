@@ -66,6 +66,58 @@ test('reads the cost of every project and cluster per day, to the last cent', as
   assert.deepEqual([r.gaps, r.rejected, r.readings], [[], [], []]);
 });
 
+const used = (r) => r.entries.map((e) => [e.item, e.kind, e.amount, e.quantity, e.measure]);
+
+test('says how much was used when the amount is that times the price of a unit', async () => {
+  const r = await sync([december({ salesTaxCents: 10, lineItems: [
+    line('2026-12-01', 'Cluster hours, M10', 192, { ...HARBOR, clusterName: 'main' }), // 24 × 0.08
+    line('2026-12-01', 'Backup storage', 5063, { ...HARBOR, quantity: 361.61, unit: 'GB months', unitPriceDollars: 0.14 }), // 50.6254, in whole cents
+    line('2026-12-02', 'Cluster hours, M10', 173, { ...HARBOR, clusterName: 'main', percentDiscount: 10 }), // not 24 × 0.08
+    line('2026-12-02', 'Data transfer', 1, { ...HARBOR, quantity: 0.06, unit: 'GB', unitPriceDollars: 0.09 }), // 0.54 cents. By this one a GB costs 0.17
+    line('2026-12-03', 'Atlas Support', 192),
+    line('2026-12-03', 'Support plan minimum', 192, { endDate: '2027-01-01T00:00:00Z' }),
+    line('2026-12-03', 'Credit', -192),
+  ] })]);
+  assert.deepEqual(used(r), [
+    ['Cluster hours, M10, main', 'usage', '1.92', '24', 'server hours'],
+    ['Backup storage', 'usage', '50.63', '361.61', 'GB months'],
+    ['Cluster hours, M10, main', 'usage', '1.73', null, null],
+    ['Data transfer', 'usage', '0.01', null, null],
+    ['Atlas Support', 'usage', '1.92', null, null],
+    ['Support plan minimum', 'fee', '1.92', null, null],
+    ['Credit', 'credit', '-1.92', null, null],
+  ]);
+});
+
+test('rounding to whole cents makes no other price', async () => {
+  const gigabytes = (day, cents, quantity) => line(day, 'Data transfer', cents, { ...HARBOR, quantity, unit: 'GB', unitPriceDollars: 0.09 });
+  // 50.4 cents are billed as 50, which is 0.8% off. 154.8 as 155 is 0.13%, and 500.04 as 500 is next to nothing.
+  const r = await sync([december({ lineItems: [gigabytes('2026-12-01', 50, 5.6), gigabytes('2026-12-02', 155, 17.2), gigabytes('2026-12-03', 500, 55.56)] })]);
+  assert.deepEqual(used(r).map((e) => e[3]), [null, null, '55.56']);
+});
+
+test('two charges on one line add up what they used, unless it is not clear for one of them', async () => {
+  const transfer = (totalPriceCents, quantity, more) => line('2026-12-01', 'Data transfer', totalPriceCents, { ...HARBOR, quantity, unit: 'GB', unitPriceDollars: 0.1, ...more });
+  const both = async (...lineItems) => used(await sync([december({ lineItems })]));
+  assert.deepEqual(await both(transfer(500, 50), transfer(300, 30)), [['Data transfer', 'usage', '8', '80', 'GB']]);
+  assert.deepEqual(await both(transfer(500, 50), transfer(0, 5, { unitPriceDollars: 0 })), [['Data transfer', 'usage', '5', '55', 'GB']]); // free up to there
+  assert.deepEqual(await both(transfer(500, 50), transfer(0, 0.04)), [['Data transfer', 'usage', '5', null, null]]); // 0.4 cents
+  assert.deepEqual(await both(transfer(500, 50), transfer(300, undefined)), [['Data transfer', 'usage', '8', null, null]]);
+  assert.deepEqual(await both(transfer(500, 50), transfer(300, 30, { unit: 'GB hours' })), [['Data transfer', 'usage', '8', null, null]]);
+});
+
+test('a quantity that cannot be read is unknown, and the amount still counts', async () => {
+  for (const wrong of [{ quantity: undefined }, { quantity: null }, { quantity: 'many' }, { quantity: -24 }, { unit: undefined }, { unitPriceDollars: 'n/a' }]) {
+    const r = await sync([december({ lineItems: [line('2026-12-01', 'Cluster hours', 192, { ...HARBOR, ...wrong })] })]);
+    assert.deepEqual([used(r), r.rejected], [[['Cluster hours', 'usage', '1.92', null, null]], []], JSON.stringify(wrong));
+  }
+});
+
+test('what MongoDB forgives has no quantity, only what was used', async () => {
+  const r = await sync([november({ statusName: 'FORGIVEN', lineItems: [line('2026-11-02', 'Cluster hours', 192, HARBOR)] })], { range: { from: '2026-11-01', to: '2026-12-22' } });
+  assert.deepEqual(used(r), [['Cluster hours', 'usage', '1.92', '24', 'server hours'], ['Forgiven by MongoDB', 'refund', '-1.92', null, null]]);
+});
+
 test('signs in once and asks for what the documentation describes', async () => {
   const r = await sync([december()]);
   const [signIn, ...reads] = r.calls;

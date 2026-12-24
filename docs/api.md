@@ -138,7 +138,7 @@ The status is 400 or higher. The answer has a sentence for people and usually a 
 | `method` | 405 | The address exists, but not for this method |
 | `question` | 409 | A decision is needed. See `ask` |
 | `choose_store` | 409 | There is no encrypted place for a key. Choose one yourself |
-| `conflict` | 409 | It would clash with something that is there |
+| `conflict` | 409 | It would clash with something that is there, or is over already |
 | `twin` | 409 | A file is about the same days as another account of the same provider |
 | `keys` | 409 | The place where keys are kept cannot be opened |
 | `too_large` | 413 | The body is too large. The limit is 16 MB for a CSV file, 8 MB for a file with projects, 128 KB for keys and 64 KB for the rest |
@@ -204,6 +204,7 @@ All of these start with `/api/v1`. "Takes" lists the parameters of a `GET`, and 
 | Address | What it does | Takes |
 |---|---|---|
 | `GET /spend` | Totals, a forecast, the comparison with the time before, rows by `group`, and a series for a chart | period, filters, view, `group` (`project`, `provider`, `account`, `source`, `environment`, `class`, `kind`, `category`, `expense`, `item`), `interval` (`day`, `week`, `month`), `stack` (`1` splits the series by `group`) |
+| `GET /spend/changes` | What changed between two periods, and why | period, filters, view, `against` (a month such as `2026-11`, a year, a day, or `2026-10-01..2026-10-15`; without it, the time before) |
 | `GET /records` | The single lines behind a total, 100 at a time | period, filters, view, `item`, `offset` |
 | `GET /records/:id` | One line with where it comes from, how sure it is and why it belongs to its project | view |
 
@@ -312,6 +313,7 @@ To change an `amount` from a certain day on, send `from` with it: earlier period
 |---|---|---|
 | `GET /alerts` | Open, snoozed, dismissed and past alerts, each with its evidence and what to do | |
 | `GET /alerts/:id/history` | When it came up and what was done with it | |
+| `GET /alerts/:id/investigation` | What went up, for an open, snoozed or dismissed alert of the kind `spike` or `step` | |
 | `POST /alerts/:id/dismiss` | Hides it until it gets worse or happens again | |
 | `POST /alerts/:id/reopen` | Shows it again | |
 | `POST /alerts/:id/snooze` | Hides it for some days | `days` (1 to 90) |
@@ -459,6 +461,50 @@ Lines without an exchange rate are listed in their own currency. They are in non
 `share` is there when the line is one part of a charge that several projects share. `original` holds the amount before it was converted.
 
 To ask for one model or service, use the parameter `item` with the `name` of a row of `group=item`. It may be repeated. Add the `provider` of that row, because two providers can use the same name.
+
+### `GET /alerts/:id/investigation`
+
+```json
+{
+  "alert": 8, "kind": "spike",
+  "project": { "key": "prj_demo000019", "name": "Clayframe", "color": "orange", "icon": "camera", "archived": false, "budget": "bud_demo000038" },
+  "labels": { "now": "Dec 15, 2026", "usual": "A usual day" },
+  "changes": [{
+    "unit": "USD", "now": "65.465112", "usual": "7.067317", "extra": "58.397795",
+    "why": { "usage": "59.240184227", "price": "0.000102609", "added": "0", "ended": "0", "other": "0", "unread": "-0.878022371", "unknown": "0.035530535" },
+    "since": "2026-12-15", "state": "unknown", "perMonth": null,
+    "summary": ["Clayframe at OpenAI Studio went up by $59.24.", "…"],
+    "cuts": [{ "by": "item", "name": "Models and items", "rows": [
+      { "key": "openai\ngpt-image-2, output_tokens", "name": "gpt-image-2, output_tokens", "provider": "openai", "providerName": "OpenAI", "now": "57.8", "usual": "3.337456106", "extra": "54.462543894", "least": false, "isNew": false, "used": { "measure": "tokens", "now": { "amount": "57.8", "quantity": "1926667" }, "usual": { "…": "…" }, "isMixed": false }, "go": "spend?…" }
+    ], "rest": null }],
+    "days": [{ "day": "2026-11-13", "amount": "6.656696", "gap": false, "early": false }]
+  }],
+  "certainty": ["AWS could not be read in full for this day. What is missing would come on top.", "…"]
+}
+```
+
+- `changes` has one entry per currency. All amounts are before credits and in the currency they were charged in. `extra` is `now` less `usual`.
+- Each entry of `cuts` splits the same increase in another way: by `item`, `source`, `account` or, when the alert is about several projects, by `project`. It has the eight rows that moved most. `rest` is what all others came to, with their `count`, or `null`.
+- In a row, `now` and `extra` are `null` when the account could not be read and nothing is known. With `"least": true` they are a minimum. When that minimum is less than usual, `extra` is `null` too: nobody knows whether it went down. The `usual` amounts add up to the one above, and so do the others when none of them is `null`. `isNew` says that nothing was recorded for it in the weeks before. It is always `false` when the whole project had cost nothing before. `go` is the page with its charges.
+- `why` divides `extra` into seven parts that add up to it: more or less of the same thing (`usage`), another price (`price`), things without a charge before (`added`) or now (`ended`), discounts, plans, tax, refunds and fixed costs (`other`), less than usual on a day that is not known in full (`unread`), and what nobody can tell because the provider did not say how much was used (`unknown`). It is `null` when nothing can be told. [How it is worked out](accounting.md#more-used-or-a-higher-price)
+- `used` in a row of `item` says how much was used and what that cost, now and before, in units of `measure`. It is `null` when that is not known for all of it. `isMixed` says that not every key paid the same price for it, so `amount` divided by `quantity` is only an average.
+- `state` is `today`, `going_on`, `back` (it was normal in between), `over` or `unknown`, and `null` when it does not apply. `since` is the day it began, or `null`. `perMonth` is what it would add in 30 days if every day were like this one, or `null`.
+- An alert that is over has none and answers with `conflict`.
+
+### `GET /spend/changes`
+
+It has the same `changes` and `certainty`, without `since`, `state`, `perMonth` and `days`. `now` is the period that was asked for, and `usual` the one it is compared with. `extra` can be below zero. `without` names the accounts and fixed costs with something in this currency that are left out on both sides.
+
+```json
+{
+  "period": { "from": "2026-11-01", "to": "2026-11-30", "days": 30 },
+  "against": { "from": "2026-10-01", "to": "2026-10-31", "days": 31 },
+  "labels": { "now": "November 2026", "usual": "October 2026" },
+  "changes": [], "certainty": []
+}
+```
+
+Only finished days count. Accounts that were not read on all of these days are in neither of the two, and `certainty` names them. Amounts are before credits. Two periods that share a day, or have no finished day, are an error.
 
 ### `GET /budgets`
 

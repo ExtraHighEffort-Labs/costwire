@@ -7,6 +7,7 @@ This page helps you connect Vast.ai, so you see what every rented machine costs 
 | Shows | Spend per day, credit and how long it lasts, running and stopped instances |
 | Spend | Reported by Vast.ai, in US dollars |
 | Split by | Instance, volume or serverless endpoint, then GPU, storage, download and upload |
+| Quantities | Hours for the GPU of an instance, when Vast.ai names them for that day and rounding is at most half a percent of the amount. None for serverless endpoints, whose workers have different prices, for rentals divided by time, or for the rest |
 | History | 92 days |
 | Key | API key with one to three read permissions |
 | Tested | With made-up answers in the documented format. Not yet confirmed on a live account. |

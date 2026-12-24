@@ -7,6 +7,7 @@ This page helps you connect Vercel, so you see what each project and product cos
 | Shows | Spend per day, project and product, AI Gateway budgets |
 | Spend | Reported by Vercel, in US dollars |
 | Split by | Project, then product (such as Edge Requests or Fluid Active CPU) |
+| Quantities | None. Regions with different prices share a line, and Vercel does not say if its quantities include what is free |
 | History | One year |
 | Key | Access token for one team |
 | Tested | With made-up answers in the documented format. Not yet confirmed on a live account. |

@@ -11,7 +11,7 @@ const V = '/api/v1';
 function questionsAbout({ store }) {
   const uid = (table, where = '1') => store.get(`SELECT uid FROM ${table} WHERE ${where} ORDER BY id LIMIT 1`).uid;
   const [inkwren, openai, gone] = [uid('projects', "name = 'Inkwren'"), uid('accounts', "provider = 'openai'"), uid('accounts', "status = 'disconnected'")];
-  const ids = { '/projects/:id': inkwren, '/accounts/:id': openai, '/budgets/:id': uid('budgets'), '/alerts/:id/history': store.get('SELECT id FROM alerts ORDER BY id LIMIT 1')?.id ?? 1, '/records/:id': store.get("SELECT id FROM entries WHERE day = '2026-12-15' ORDER BY id LIMIT 1").id };
+  const ids = { '/projects/:id': inkwren, '/accounts/:id': openai, '/budgets/:id': uid('budgets'), '/alerts/:id/investigation': store.get("SELECT id FROM alerts WHERE kind = 'spike' AND state = 'open'")?.id, '/alerts/:id/history': store.get('SELECT id FROM alerts ORDER BY id LIMIT 1')?.id ?? 1, '/records/:id': store.get("SELECT id FROM entries WHERE day = '2026-12-15' ORDER BY id LIMIT 1").id };
   const pages = ROUTE_LIST.filter((r) => r.method === 'GET' && !/backups|reports\/:kind/.test(r.path)).map((r) => {
     const route = r.path.slice(V.length);
     assert.ok(!route.includes(':') || ids[route], `${route} needs an id here`);

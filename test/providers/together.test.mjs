@@ -193,3 +193,39 @@ test('a check names the organization and proves the bill can be read', async () 
   assert.deepEqual(calls, ['?month=2026-12&granularity=day&prorate_fixed_spend=true&limit=1']);
   await assert.rejects(checkWith(together, routes(refused(403, 'Forbidden'))), (err) => err.kind === 'permission');
 });
+
+const used = (r) => r.entries.map((e) => [e.item, e.kind, e.amount, e.quantity, e.measure]);
+
+test('metered use says how many units it was, a fixed charge and a credit do not', async () => {
+  const r = await syncWith(together, routes(report([day(
+    '2026-12-20',
+    usage('0.0025', { quantity: '2500', product_name: 'Input', pricing_dimensions: {} }),
+    usage('3', { quantity: '1.5', unit_price: '2', product_name: 'GPU', pricing_dimensions: {}, applied_credit: { type: 'CREDIT' } }),
+    { type: 'fixed', product_name: 'Reserved', cost: '5', quantity: '9', pricing_dimensions: {}, attributes: {} },
+  )])));
+  assert.deepEqual(used(r), [
+    ['Input', 'usage', '0.0025', '2500', 'units'],
+    ['GPU', 'usage', '3', '1.5', 'units'],
+    ['GPU', 'credit', '-3', null, null],
+    ['Reserved', 'fee', '5', null, null],
+  ]);
+  assert.deepEqual(together.can.counts, ['units']);
+});
+
+test('two keys of a project are one line, and what they used is added up', async () => {
+  const key = (id) => ({ attributes: { project_id: 'proj_1', api_key_id: id }, pricing_dimensions: {} });
+  const r = await syncWith(together, routes(report([day(
+    '2026-12-20',
+    usage('1', { ...key('key_1'), product_name: 'A', quantity: '1000' }),
+    usage('2', { ...key('key_2'), product_name: 'A', quantity: '2000' }),
+    usage('1', { ...key('key_1'), product_name: 'B', quantity: '1000' }),
+    usage('2', { ...key('key_2'), product_name: 'B', quantity: undefined }), // then the sum is not known
+  )])));
+  assert.deepEqual(used(r), [['A', 'usage', '3', '3000', 'units'], ['B', 'usage', '3', null, null]]);
+});
+
+test('a missing or malformed quantity is left out, and the cost counts', async () => {
+  const r = await syncWith(together, routes(report([day('2026-12-20', ...[undefined, null, '', 'n/a', '-4'].map((quantity, i) => usage('1.5', { quantity, product_name: `P${i}`, pricing_dimensions: {} })))])));
+  assert.deepEqual(used(r), ['P0', 'P1', 'P2', 'P3', 'P4'].map((item) => [item, 'usage', '1.5', null, null]));
+  assert.deepEqual(r.rejected, []);
+});

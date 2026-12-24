@@ -7,6 +7,7 @@ This page helps you connect OpenAI, so you see what its API costs per day and pe
 | Shows | Spend and discounts per day, your monthly spend limit |
 | Spend | Reported by OpenAI, in US dollars |
 | Split by | Project, then line item (model and token type) |
+| Quantities | What a line item counts, such as tokens, images or hours, since December 17, 2026. None for costs without a project. One line item can hold requests of several prices, such as standard and batch, and corrections, so its price per unit is an average |
 | History | One year |
 | Key | Admin key with two read-only permissions |
 | Tested | With a live account, and with made-up answers in the documented format |
@@ -97,5 +98,6 @@ For anything else, see [An account cannot be read](../troubleshooting.md#an-acco
 [Projects](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/projects/methods/list) ·
 [Spend limit](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/spend_limit/methods/retrieve) ·
 [Reviewing API usage and costs](https://help.openai.com/en/articles/10478918-reviewing-api-usage-and-costs) ·
-[Admin keys and their permissions](https://help.openai.com/en/articles/9687866-admin-and-audit-logs-api-for-the-api-platform).
+[Admin keys and their permissions](https://help.openai.com/en/articles/9687866-admin-and-audit-logs-api-for-the-api-platform) ·
+[API definitions](https://github.com/openai/openai-openapi).
 Read on December 22, 2026.

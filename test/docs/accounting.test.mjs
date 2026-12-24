@@ -4,8 +4,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { addBalanceEvent, connect, removeBalanceEvent } from '../../src/app/accounts.mjs';
+import { comparePeriods } from '../../src/app/change.mjs';
+import { openAlerts } from '../../src/app/alerts.mjs';
 import { createCredit, listCredits } from '../../src/app/credits.mjs';
 import { createExpense } from '../../src/app/expenses.mjs';
+import { investigate } from '../../src/app/investigate.mjs';
 import { spend } from '../../src/app/spend.mjs';
 import { runSync } from '../../src/sync/run.mjs';
 import { dollars, testApp } from '../helpers/app.mjs';
@@ -73,4 +76,21 @@ test('a yearly cost, on its day or evened out', async () => {
   for (const month of [march, april, october]) assert.ok(Math.abs(month - 10) < 0.25, `${month} a month`);
   const whole = (expenses) => dollarsIn(app, { from: '2026-03-01', to: '2027-02-28', expenses }).forecast.net;
   assert.deepEqual([whole('charged'), whole('spread')], ['120', '120'], 'the same over the year it pays for');
+});
+
+test('more used, or a higher price', async () => {
+  says('2 million tokens at $2 a million cost $4. Then 5 million at $4 a million cost $20, which is $16 more. Using 3 million more added $6, and the higher price added $10.');
+  const used = (n) => ({ quantity: String(n * 1e6), measure: 'tokens' });
+  const app = await withOrbit({ a: { name: 'Studio', sources: [project('p1', 'Harbor')], entries: [charge('2026-12-02', 'p1', '4', used(2)), charge('2026-12-03', 'p1', '20', used(5))] } }, { now: '2026-12-18T12:00:00Z' });
+  const [{ extra, why }] = plainly(comparePeriods(app, { from: '2026-12-03', to: '2026-12-03', against: '2026-12-02' })).changes;
+  assert.deepEqual([extra, why.usage, why.price], ['16', '6', '10']);
+});
+
+test('what went up on an unusual day', async () => {
+  says('a project costs $4 on a usual day, $3 for texts and $1 for images. One day costs $26, $3 for texts and $23 for images. That is $22 more, and all of it came from images.');
+  const usual = (item, amount) => daily('2026-11-01', '2026-12-18', 'p1', amount, { item }).filter((e) => e.day !== '2026-12-15');
+  const app = await withOrbit({ a: { name: 'Studio', sources: [project('p1', 'Harbor')], entries: [...usual('texts', '3'), ...usual('images', '1'), charge('2026-12-15', 'p1', '3', { item: 'texts' }), charge('2026-12-15', 'p1', '23', { item: 'images' })] } }, { now: '2026-12-18T12:00:00Z' });
+  const [change] = plainly(investigate(app, openAlerts(app).find((a) => a.kind === 'spike').id)).changes;
+  assert.deepEqual([change.usual, change.now, change.extra], ['4', '26', '22']);
+  assert.deepEqual(change.cuts[0].rows.map((r) => [r.name, r.usual, r.now, r.extra]), [['images', '1', '23', '22'], ['texts', '3', '3', '0']]);
 });

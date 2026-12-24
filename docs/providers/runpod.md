@@ -7,6 +7,7 @@ This page helps you connect Runpod, so you see what every Pod, endpoint, volume 
 | Shows | Spend per day, balance and how long it lasts, running Pods, spending limit per hour |
 | Spend | Reported by Runpod, in US dollars |
 | Split by | Pod, Serverless endpoint, network volume or cluster, then GPU, CPU and disk |
+| Quantities | Hours for the GPU or CPU of a Pod, but not on a day both cost something: Runpod gives one time for the two. GB hours for a network volume, only when its size is known to be the same all day. None for Serverless, where GPUs with different prices share a line, and none for the rest |
 | History | Up to a year |
 | Key | API key with read scopes |
 | Tested | With made-up answers in the documented format. Not yet confirmed on a live account. |
@@ -98,6 +99,8 @@ For anything else, see [An account cannot be read](../troubleshooting.md#an-acco
 
 [Aggregated billing history](https://docs.runpod.io/api-reference-v2/billing/get-aggregated-billing-history) ·
 [Pod billing history](https://docs.runpod.io/api-reference-v2/billing/get-pod-billing-history) ·
+[Serverless billing history](https://docs.runpod.io/api-reference-v2/billing/get-serverless-billing-history) ·
+[Network volume billing history](https://docs.runpod.io/api-reference-v2/billing/get-network-volume-billing-history) ·
 [Account balance](https://docs.runpod.io/api-reference-v2/billing/get-the-account-balance) ·
 [Your account](https://docs.runpod.io/api-reference-v2/account/get-your-account) ·
 [Account limits](https://docs.runpod.io/api-reference-v2/account/get-account-limits) ·
@@ -107,6 +110,7 @@ For anything else, see [An account cannot be read](../troubleshooting.md#an-acco
 [Billing in an organization](https://docs.runpod.io/organizations/orgs-billing) ·
 [Roles in a team](https://docs.runpod.io/teams/roles-and-permissions) ·
 [Cost centers](https://docs.runpod.io/accounts-billing/cost-centers) ·
+[Network volumes](https://docs.runpod.io/storage/network-volumes) ·
 [Sales tax](https://docs.runpod.io/accounts-billing/sales-tax) ·
 [Credentials](https://docs.runpod.io/get-started/credentials).
 Read on December 22, 2026.

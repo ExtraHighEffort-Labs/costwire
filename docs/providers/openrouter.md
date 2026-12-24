@@ -7,6 +7,7 @@ This page helps you connect OpenRouter, so you see what each API key spends per 
 | Shows | Spend per day, credit balance and how long it lasts |
 | Spend | Reported by OpenRouter, in US dollars |
 | Split by | API key, then model |
+| Quantities | None. One amount can be for several kinds of tokens, web search and BYOK fees |
 | History | One year |
 | Key | Management key with three read-only permissions |
 | Tested | With a live account, and with made-up answers in the documented format |

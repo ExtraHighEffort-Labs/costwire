@@ -7,6 +7,7 @@ This page helps you connect Cloudflare, so you see what usage and plans cost and
 | Shows | Usage charges per day, the price of your plans, credit left, and spending limits |
 | Spend | Reported by Cloudflare |
 | Split by | Domain or product family, then product |
+| Quantities | None. Cloudflare does not say if its quantities include what is free |
 | History | Up to a year of usage. Plans from their current period on |
 | Key | API token with Billing: Read |
 | Tested | With made-up answers in the documented format. Not yet confirmed on a live account. |

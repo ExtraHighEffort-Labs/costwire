@@ -281,6 +281,65 @@ If a project is only used now and then, an unusual day is compared with the othe
 
 These alerts look at what was used, before credits. So you are warned about a stolen key even while a credit pays for it.
 
+### What went up
+
+An alert about unusual costs also says which part went up. It uses the same two numbers as the alert: what the project costs now, and what it usually costs.
+
+What it usually costs is one number for the whole project. To compare each account, key and model, it has to be divided:
+
+- **For an unusual day**, CostWire takes the days whose total was closest to the usual one: the half that came closest, and any others that came just as close. It divides the usual day the way those days were divided. An odd day two weeks ago is not among them, so it does not make an unusual cost look usual.
+- **For a higher level**, it divides both averages the way their own days were divided.
+
+An example: a project costs $4 on a usual day, $3 for texts and $1 for images. One day costs $26, $3 for texts and $23 for images. That is $22 more, and all of it came from images.
+
+When every account was read, the parts add up to the whole increase. If something else went down on that day, one part can go up by more than the whole increase, and the alert says so.
+
+**If an account could not be read on that day**, or is not read any more, what it cost is unknown, not zero, and it is never shown as having gone down. If something was read, that is a minimum. The parts that are known can then come to more than the whole increase.
+
+**Whether an unusual day goes on** depends on the days since then. If one account is enough to explain the day and the others were as usual, only that account counts. It is over once the last full day is back below the level of the alert. It goes on when a later day is above it, even if that day is not final yet. If full days in between were normal, the alert says that it came back. Otherwise nobody can say, and the alert says that. A higher level goes on as long as the last full day cost more than a day did before. If it did not, the alert says what that day came to, and leaves open whether it is over.
+
+**"More in 30 days"** is what one day costs too much, times 30. It answers "what if every day were like this", is no forecast, and is in no total. It is left out when the days since look calmer, for a project that is only used now and then or costs money again, and for an alert about several projects.
+
+### More used, or a higher price
+
+Some providers say how much was used next to what it cost, such as 1,930,000 tokens for $57.80. The [page of each provider](providers.md) says so under **Quantities**. Then CostWire can tell the two apart:
+
+```
+price       = amount ÷ quantity
+using more  = (quantity now − quantity before) × price before
+price       = quantity now × (price now − price before)
+```
+
+An example: 2 million tokens at $2 a million cost $4. Then 5 million at $4 a million cost $20, which is $16 more. Using 3 million more added $6, and the higher price added $10.
+
+Each model of each key is looked at by itself. If you use a dearer model more, that is more use and not a higher price. The rest of a change is named as well:
+
+| What it is called | What it means |
+|---|---|
+| **What is new**, or not there on a usual day | Something had no charge before. A new model that replaces an old one is this |
+| **What is no longer there** | Something has no charge now |
+| **Discounts, plans and other charges** | Discounts, plans, seats, tax, refunds and fixed costs. Nothing there is counted in units |
+| **Not everything could be read** | Less was found than usual, on a day that is not known in full. That says nothing about the use |
+| **Nobody says how much was used** | The provider only gives the amount, or did not give the quantity on all of these days |
+
+All of them together are the whole change. Some things to know:
+
+- **A price here is an average**: the amount divided by what was used. It also moves when a part of it is free, or when the price depends on how much you use. A discount that the provider lists on its own is not part of it. A price that moved by less than half a percent is called the same, for each thing by itself. If several keys pay different prices for the same thing, no price is given for all of them.
+- **What was read before version 0.1.108 has no quantities.** The next readings add them to the days they cover. That is this month and up to two months more, depending on the provider, and about three months once a week.
+- **Files** have no quantities, and neither has a day on which all of it was free. So a free day looks like less use. When two periods differ in how many days had a charge, the page says so.
+
+### Comparing two periods
+
+**Spend → What changed** compares any two periods in the same way. Without a choice of your own, it compares a period with [the time before](#comparing-with-the-time-before), so both numbers are the same as on every other page before credits.
+
+- Only days that are over count.
+- An account that could not be read on every one of these days, or has an amount without an exchange rate, is left out of both sides and named, in the first sentence as well. The same goes for one whose place was taken by an account that could not be read yet.
+- Some providers need a day or two until a day is final. Such days are left out for them. The same goes for the last days of an account that was disconnected before they were final. If both periods are equally long, as many are left out of the other one.
+- If one period is longer than the other, the amounts are compared as they are, and the page says so.
+- A row opens the page with its charges. If some of its accounts are compared without their last days and others are not, that page shows those days as well.
+
+### Other alerts
+
 You also get alerts for:
 
 - a balance that lasts less than 7 days, or is below its warning level

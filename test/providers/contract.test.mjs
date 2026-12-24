@@ -7,6 +7,7 @@ import { generateKeyPairSync } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { PROVIDERS, RETIRED } from '../../src/providers/index.mjs';
 import { defineProvider, readResult, wayFor, waysIn } from '../../src/providers/contract.mjs';
+import { toDecimal } from '../../src/engine/money.mjs';
 import { context } from '../helpers/provider.mjs';
 
 const here = new URL('../../', import.meta.url);
@@ -203,4 +204,27 @@ test('mistakes of an adapter are errors for its author', () => {
 test('what happens when a balance is used up follows from how the provider bills', () => {
   const after = (billing, reading) => read({ readings: [{ unit: 'USD', amount: 5, ...reading }] }, { billing }).readings[0].after;
   assert.deepEqual([after('prepaid'), after('postpaid'), after('postpaid', { after: 'stops' }), after('quota')], ['stops', 'billed', 'stops', 'stops']);
+});
+
+test('how much was used stands next to an amount, or nobody said it', () => {
+  const day = '2026-12-01';
+  const read = (...entries) => readResult({ entries: entries.map((e) => ({ day, source: null, item: 'model', unit: 'USD', amount: '1', ...e })), covered: [{ from: day, to: day }] }, { range: { from: day, to: day } });
+  const used = (...entries) => read(...entries).entries.map((e) => [toDecimal(e.amount), e.quantity === null ? null : toDecimal(e.quantity), e.measure]);
+  assert.deepEqual(used({ quantity: '1500.5', measure: ' tokens ' }), [['1', '1500.5', 'tokens']]);
+  assert.deepEqual(used({ quantity: 3, measure: 'hours' }, { quantity: '4', measure: 'hours' }), [['2', '7', 'hours']]);
+  // Of the two together nobody knows it, whichever comes first.
+  assert.deepEqual(used({ quantity: 3, measure: 'hours' }, {}), [['2', null, null]]);
+  assert.deepEqual(used({}, { quantity: 3, measure: 'hours' }), [['2', null, null]]);
+  assert.deepEqual(used({ quantity: 3, measure: 'hours' }, { quantity: 3, measure: 'days' }, { quantity: 3, measure: 'hours' }), [['3', null, null]]);
+  // What was free counts toward the rest of its line, in any order, and is no line by itself.
+  assert.deepEqual(used({ amount: '0', quantity: 10, measure: 'hours' }, { quantity: 5, measure: 'hours' }), [['1', '15', 'hours']]);
+  assert.deepEqual(used({ quantity: 5, measure: 'hours' }, { amount: '0', quantity: 10, measure: 'hours' }), [['1', '15', 'hours']]);
+  assert.deepEqual(used({ quantity: 5, measure: 'hours' }, { amount: '0' }), [['1', '5', 'hours']]);
+  assert.deepEqual(used({ amount: '0', quantity: 10, measure: 'hours' }), []);
+  // One that makes no sense is unknown. The amount counts all the same, and its day is known in full.
+  for (const quantity of ['many', '', null, undefined, -3, 0, NaN, '99999999999999999999']) {
+    const r = read({ quantity, measure: 'tokens' });
+    assert.deepEqual([r.entries[0].quantity, r.entries[0].measure, r.rejected], [null, null, []], String(quantity));
+  }
+  for (const measure of [undefined, '', 5]) assert.equal(read({ quantity: 5, measure }).entries[0].quantity, null);
 });

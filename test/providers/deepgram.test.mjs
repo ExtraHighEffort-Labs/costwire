@@ -200,3 +200,8 @@ test('a check names the project and proves billing can be read', async () => {
   assert.deepEqual(checked, { identity: { id: 'proj_1', label: 'Harbor' } });
   await assert.rejects(checkWith(deepgram, routes(() => noRight)), (err) => err.kind === 'auth');
 });
+
+test('costs come without a quantity: the cost report has none', async () => {
+  const r = await syncWith(deepgram, routes([row('2026-12-20', WEB, 'streaming::nova-3', 0.25)]));
+  assert.deepEqual(r.entries.map((e) => [e.amount, e.quantity, e.measure]), [['0.25', null, null]]);
+});

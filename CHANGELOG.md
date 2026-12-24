@@ -2,6 +2,32 @@
 
 What is different in each version of CostWire. Before 1.0, a new version may change how things work. When it does, this page says so.
 
+## 0.1.110 (December 24, 2026)
+
+**Find out why your bill changed.** This release includes all changes since the last public version, 0.1.107.
+
+- Open an unusual spending alert to see when the increase began, what a typical day costs and which accounts, keys or models contributed.
+- Compare two periods in **Spend → What changed** or run `costwire why --demo` with sample data. When the provider reports quantities, CostWire separates usage changes from unit price changes. Missing information stays visible. [How it works](docs/accounting.md#more-used-or-a-higher-price)
+- Twilio now counts recorded minutes. Comparing two projects works even when a charge and refund cancel out.
+- Older Resend data imported from 0.1.0 now marks days outside the available 30-day history as unknown. Imported charge files can count for those days. Recorded emails and costs are unchanged.
+
+**Before upgrading**, keep a backup. On first start CostWire backs up and converts your database. Earlier versions need the pre-upgrade backup to open your data. [Update and rollback instructions](docs/installation.md#update)
+
+## 0.1.109 (December 24, 2026)
+
+- **Twilio's recorded minutes** are counted now. Twilio calls them something else than its documentation says, so they were left out.
+- **What changed** no longer fails when a charge and its refund for the same thing cancel out in two projects.
+
+## 0.1.108 (December 24, 2026)
+
+- **An alert about unusual spend says what went up.** Open one, and you see which account, key and model it came from, what each of them usually costs, when it began, whether it goes on, and how sure all of that is. The parts add up to the whole increase, and what could not be read is shown as unknown. [How it is worked out](docs/accounting.md#what-went-up)
+- **More used, or a higher price?** For the providers that say how much was used, CostWire now keeps that next to the amount and tells the two apart. [How it is worked out](docs/accounting.md#more-used-or-a-higher-price)
+- **Compare any two periods.** Click **What changed** on the page **Spend**: which project, model or key a difference came from, and why.
+- **`costwire why`** says all of this in the terminal. [How to use it](docs/commands.md#why)
+- **The API** has it as [`GET /alerts/:id/investigation`](docs/api.md#get-alertsidinvestigation) and [`GET /spend/changes`](docs/api.md#get-spendchanges).
+- **Your data is converted** the first time you start this version, after a backup. An older version cannot open it any more. [Going back](docs/installation.md#go-back-to-an-older-version)
+- **The [roadmap](ROADMAP.md)** begins with the twelve main features that come next.
+
 ## 0.1.107 (December 23, 2026)
 
 This first public release brings 25 provider integrations, CSV imports and a local dashboard for tracking costs by project. You can try it with sample data before you connect an account.

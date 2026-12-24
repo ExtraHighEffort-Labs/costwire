@@ -87,6 +87,13 @@ test('reads usage and plan prices to the last digit', async () => {
   assert.deepEqual([r.gaps, r.rejected, r.readings], [[], [], []]);
 });
 
+test('gives no quantity, because it may include what is free', async () => {
+  const more = { ConsumedQuantity: 150000, ConsumedUnit: 'GB-months', PricingQuantity: 150000, PricingUnit: 'Count', CumulatedPricingQuantity: 4500000 };
+  const r = await syncWith(cloudflare, routes({ rows: usage(row('2026-12-15', 'Workers Standard', 0.75, more)) }));
+  assert.deepEqual(r.entries.map((e) => [e.amount, e.quantity, e.measure]), [['0.75', null, null]]);
+  assert.equal(cloudflare.can.counts, undefined);
+});
+
 test('asks for one billing cycle at a time, as the documentation describes', async () => {
   const r = await syncWith(cloudflare, routes());
   assert.ok(r.calls.every((c) => c.method === 'GET' && c.headers.authorization === 'Bearer test-token-not-a-real-credential'));

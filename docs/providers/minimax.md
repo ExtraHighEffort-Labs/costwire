@@ -7,6 +7,7 @@ This page helps you connect MiniMax. What you see depends on the kind of key you
 | Shows | Balance and spend, or how much of an M Plan is used |
 | Spend | Reported per day with an Admin key. Estimated from balance changes with an API key |
 | Split by | API key, then model (Admin key only) |
+| Quantities | None. One line can hold several fees with different prices |
 | History | About ten months with an Admin key. Otherwise it starts with your first reading |
 | Key | One of three kinds: Admin key, API key or M Plan key |
 | Tested | With made-up answers in the documented format. Not yet confirmed on a live account. |

@@ -273,3 +273,58 @@ test('knows an Admin key from a project key', () => {
   assert.match(problem({ key: key('proj') }), /This is a project key/);
   assert.equal(problem({}), null);
 });
+
+const used = (r) => r.entries.map((e) => [e.item, e.kind, e.amount, e.quantity, e.measure]);
+const counted = (item, value, list, quantity, unit, project = 'proj_1') => ({ ...cost(project, item, value, list), quantity, quantity_unit: unit });
+
+test('a line item says how much was used, next to its list price', async () => {
+  const r = await syncWith(openai, routes(report([december(17, [
+    counted('gpt-6.3-astra, input_tokens', 0.054, 0.06, 10000, 'tokens'),
+    counted('gpt-6.3-astra, output_tokens', 2, 2, 50000.5, 'tokens'),
+    counted('Above list price', 2, 1.5, 3, 'images'),
+    counted('Free', 0, 0.5, 7, 'duration_minutes'),
+  ])])));
+  assert.deepEqual(used(r), [
+    ['gpt-6.3-astra, input_tokens', 'usage', '0.06', '10000', 'tokens'],
+    ['gpt-6.3-astra, input_tokens', 'discount', '-0.006', null, null],
+    ['gpt-6.3-astra, output_tokens', 'usage', '2', '50000.5', 'tokens'],
+    ['Above list price', 'usage', '2', '3', 'images'],
+    ['Free', 'usage', '0.5', '7', 'minutes'],
+    ['Free', 'discount', '-0.5', null, null],
+  ]);
+});
+
+test('every unit OpenAI lists has a word', async () => {
+  const units = ['tokens', '1000_tokens', 'duration_seconds', 'duration_minutes', 'duration_hours', 'gibibyte_hours', 'images', 'characters'];
+  const r = await syncWith(openai, routes(report([december(17, units.map((unit) => counted(unit, 1, 1, 4, unit)))])));
+  assert.deepEqual(r.entries.map((e) => [e.quantity, e.measure]), [
+    ['4', 'tokens'], ['4', 'thousand tokens'], ['4', 'seconds'], ['4', 'minutes'], ['4', 'hours'], ['4', 'GiB hours'], ['4', 'images'], ['4', 'characters'],
+  ]);
+  assert.deepEqual(openai.can.counts, r.entries.map((e) => e.measure));
+});
+
+test('a quantity that is missing, malformed or says nothing about the price is left out, and the cost counts', async () => {
+  const r = await syncWith(openai, routes(report([december(17, [
+    cost('proj_1', 'no quantity', 1, 1),
+    counted('null', 1, 1, null, null),
+    counted('no unit', 1, 1, 5, null),
+    counted('new unit', 1, 1, 5, 'widgets'),
+    counted('text', 1, 1, 'about 5', 'tokens'),
+    counted('negative', 1, 1, -5, 'tokens'),
+    counted('correction', -1, -1, 5, 'tokens'),
+    counted('no list price, so a discount may be off it', 1, null, 5, 'tokens'),
+    counted('Scale Tier', 1, 1, 5, 'tokens', null),
+  ])])));
+  assert.deepEqual(used(r).map(([item, , ...rest]) => [item, ...rest]), [
+    ['no quantity', '1', null, null],
+    ['null', '1', null, null],
+    ['no unit', '1', null, null],
+    ['new unit', '1', null, null],
+    ['text', '1', null, null],
+    ['negative', '1', null, null],
+    ['correction', '-1', null, null],
+    ['no list price, so a discount may be off it', '1', null, null],
+    ['Scale Tier', '1', null, null],
+  ]);
+  assert.deepEqual(r.rejected, []);
+});

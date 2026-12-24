@@ -7,6 +7,7 @@ This page helps you connect Supabase, so you see your invoices, how much of your
 | Shows | Your invoices, included usage, each database's price per hour |
 | Spend | Reported by Supabase, one amount per invoice, in US dollars |
 | Split by | Nothing: an invoice covers the whole organization |
+| Quantities | None. An invoice is one amount for many things |
 | History | 400 days |
 | Key | Scoped access token with three read permissions |
 | Tested | With made-up answers in the documented format. Not yet confirmed on a live account. |

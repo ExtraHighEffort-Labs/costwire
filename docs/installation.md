@@ -38,12 +38,12 @@ Get the file for your system from the [latest release](https://github.com/ExtraH
 
 | Your computer | File |
 |---|---|
-| Windows, most computers | `costwire-0.1.107-windows-x64.zip` |
-| Windows on ARM | `costwire-0.1.107-windows-arm64.zip` |
-| Mac with Apple silicon (M1 or newer) | `costwire-0.1.107-macos-arm64.tar.gz` |
-| Mac with Intel | `costwire-0.1.107-macos-x64.tar.gz` |
-| Linux, most computers | `costwire-0.1.107-linux-x64.tar.gz` |
-| Linux on ARM | `costwire-0.1.107-linux-arm64.tar.gz` |
+| Windows, most computers | `costwire-0.1.110-windows-x64.zip` |
+| Windows on ARM | `costwire-0.1.110-windows-arm64.zip` |
+| Mac with Apple silicon (M1 or newer) | `costwire-0.1.110-macos-arm64.tar.gz` |
+| Mac with Intel | `costwire-0.1.110-macos-x64.tar.gz` |
+| Linux, most computers | `costwire-0.1.110-linux-x64.tar.gz` |
+| Linux on ARM | `costwire-0.1.110-linux-arm64.tar.gz` |
 
 CostWire itself is not signed, so your system may warn you when you start it. You can [check the file](#check-the-download) first.
 
@@ -71,7 +71,7 @@ Unpack the file in the terminal, not with a double-click. macOS may refuse to st
 3. Unpack the file. On a Mac with Intel, write `x64` in place of `arm64`:
 
    ```sh
-   tar -xf costwire-0.1.107-macos-arm64.tar.gz
+   tar -xf costwire-0.1.110-macos-arm64.tar.gz
    ```
 
 4. Start CostWire:
@@ -97,7 +97,7 @@ You need a system with glibc, such as Debian, Ubuntu, Fedora or Arch. On Alpine,
 2. Unpack the file. On an ARM computer, write `arm64` in place of `x64`:
 
    ```sh
-   tar -xf costwire-0.1.107-linux-x64.tar.gz
+   tar -xf costwire-0.1.110-linux-x64.tar.gz
    ```
 
 3. Start CostWire:
@@ -114,28 +114,28 @@ Each release has a file called `SHA256SUMS`. It lists a checksum for every file:
 
 | System | Type this in the folder with the download |
 |---|---|
-| Windows, in PowerShell | `Get-FileHash costwire-0.1.107-windows-x64.zip` |
-| macOS | `shasum -a 256 costwire-0.1.107-macos-arm64.tar.gz` |
-| Linux | `sha256sum costwire-0.1.107-linux-x64.tar.gz` |
+| Windows, in PowerShell | `Get-FileHash costwire-0.1.110-windows-x64.zip` |
+| macOS | `shasum -a 256 costwire-0.1.110-macos-arm64.tar.gz` |
+| Linux | `sha256sum costwire-0.1.110-linux-x64.tar.gz` |
 
 PowerShell writes the letters as capitals. That makes no difference.
 
 You can also use the GitHub CLI to verify that the release workflow built the file. Replace the filename with your download.
 
 ```sh
-gh attestation verify costwire-0.1.107-windows-x64.zip --repo ExtraHighEffort-Labs/costwire
+gh attestation verify costwire-0.1.110-windows-x64.zip --repo ExtraHighEffort-Labs/costwire
 ```
 
 ## With npm
 
 You need [Node.js](https://nodejs.org) 22.16 or newer. Type `node --version` to see which one you have.
 
-1. Download `costwire-0.1.107.tgz` from the [latest release](https://github.com/ExtraHighEffort-Labs/costwire/releases/latest). Do not unpack it.
+1. Download `costwire-0.1.110.tgz` from the [latest release](https://github.com/ExtraHighEffort-Labs/costwire/releases/latest). Do not unpack it.
 2. Open a terminal in the folder with the download. On Windows 11, right-click an empty place in the folder and choose **Open in Terminal**.
 3. Install the file:
 
    ```sh
-   npm install --global ./costwire-0.1.107.tgz
+   npm install --global ./costwire-0.1.110.tgz
    ```
 
    npm answers `added 1 package`. CostWire needs no other packages.
@@ -284,7 +284,9 @@ CostWire keeps keys in the keyring of your desktop. It needs the program `secret
 
 ## Update
 
-Your data is not in the folder of the program, so an update does not touch it. There is one exception: [data from version 0.1.0](#move-the-data-out-of-the-programs-folder) can be. `costwire doctor` tells you if yours is. Move it before you replace or delete the folder.
+**Upgrading to 0.1.110?** On first start, CostWire backs up the database and converts it to the new format. Keep the backup. If you [go back to an older version](#go-back-to-an-older-version), you need the pre-update backup. Changes made after the backup will be missing from that copy.
+
+The data folder is separate from the program, except for some [installations of version 0.1.0](#move-the-data-out-of-the-programs-folder). Run `costwire doctor` and move any data still inside the program folder before replacing it.
 
 1. Stop CostWire with `costwire stop`, or close its black window on Windows.
 2. Get the new version:

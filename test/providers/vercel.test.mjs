@@ -400,3 +400,12 @@ test('only a Vercel access token is recognized by its shape', () => {
   assert.ok(vercel.credential.looksLike('vcp_xxxxxxxxxxxxxxxxxxxxxxxx'));
   for (const text of ['vcp_short', 'sk-xxxxxxxxxxxxxxxxxxxxxxxx', ' vcp_xxxxxxxxxxxxxxxxxxxxxxxx']) assert.ok(!vercel.credential.looksLike(text));
 });
+
+test('gives no quantity, because regions with different prices share a line', async () => {
+  const r = await syncWith(vercel, routes({ 'GET /v1/billing/charges': jsonl([
+    charge('2026-12-20', 'Fast Data Transfer', 1.5, { RegionId: 'iad1', ConsumedQuantity: 10, ConsumedUnit: 'GB' }),
+    charge('2026-12-20', 'Fast Data Transfer', 0.75, { RegionId: 'gru1', ConsumedQuantity: 2.5, ConsumedUnit: 'GB' }), // twice the price
+  ]) }));
+  assert.deepEqual(r.entries.map((e) => [e.item, e.amount, e.quantity, e.measure]), [['Fast Data Transfer', '2.25', null, null]]);
+  assert.equal(vercel.can.counts, undefined);
+});

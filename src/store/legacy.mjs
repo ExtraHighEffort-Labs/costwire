@@ -10,7 +10,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { AmountError, fromParts, parseDetailed, sumSql, toDecimal } from '../engine/money.mjs';
-import { dayOf, eachDay, isDay, minDay } from '../engine/days.mjs';
+import { addDays, dayOf, eachDay, isDay, maxDay, minDay } from '../engine/days.mjs';
 import { LONG_GAP_MS } from '../engine/balance.mjs';
 import { commonSpelling, isGeneric, looseKey, matchKey } from '../engine/attribution.mjs';
 import { formatAmount, readUnit } from '../engine/units.mjs';
@@ -40,6 +40,11 @@ const KIND = {
   resend: () => 'domain',
   vast: () => 'instance',
 };
+
+// Every time, 0.1.0 asked for the last 90 days, put the answer in the place of what it had, and wrote
+// down that it knew them all. That is not so for a provider that keeps fewer days.
+const ASKED = 90;
+const KEEPS = { resend: 30 };
 
 const read = (file) => {
   if (!file || !existsSync(file)) return null;
@@ -144,7 +149,7 @@ export function importLegacy(app, legacy) {
       if (complete) useKey(app, id, keyRecord(app, PROVIDERS.get(provider), values, { store: 'file', ref: `legacy:${provider}` }));
       const good = isoOrNull(status.lastGoodAt ?? legacy.costs.syncedAt?.[provider]);
       store.update('account_sync', id, {
-        last_attempt_at: isoOrNull(status.lastAttemptAt) ?? good, last_good_at: good, history_from: isDay(status.coverageFrom) ? status.coverageFrom : null,
+        last_attempt_at: isoOrNull(status.lastAttemptAt) ?? good, last_good_at: good, history_from: isDay(status.coverageFrom) ? knownOf(provider, good).first : null, // without it, the next sync reads all there is
         ...(status.error ? { error: 'The last sync before the upgrade failed. The next one says why.', error_kind: 'imported' } : {}),
       }, 'account_id');
       report.accounts.push({ provider, name: store.get('SELECT name FROM accounts WHERE id = ?', id).name, connected: Boolean(complete || inEnv) });
@@ -218,12 +223,29 @@ export function importLegacy(app, legacy) {
       return { named, unnamed };
     }
 
+    function linesOf(provider) {
+      return [...list(legacy.costs.rows), ...list(legacy.costs.usage)].filter((r) => r?.provider === provider && isDay(r.date));
+    }
+
+    /** The first day 0.1.0 knew, and whether it knew one after that. */
+    function knownOf(provider, good) {
+      const said = legacy.costs.status?.[provider]?.coverageFrom;
+      const days = linesOf(provider).map((r) => r.date);
+      const first = days.reduce((a, b) => minDay(a, b), isDay(said) ? said : null);
+      if (!first || !good || !KEEPS[provider]) return { first, isKnown: () => true };
+      // A line in the last answer shows that it went back further. One from before was left over.
+      const last = dayOf(new Date(good));
+      const answered = days.filter((day) => day >= addDays(last, -ASKED)).reduce((a, b) => minDay(a, b), maxDay(first, addDays(last, 1 - KEEPS[provider])));
+      const billed = new Set(days);
+      return { first: days.reduce((a, b) => minDay(a, b), answered), isKnown: (day) => day >= answered || billed.has(day) };
+    }
+
     function importCoverage(provider, partialDays) {
       const status = legacy.costs.status?.[provider] ?? {};
       const good = isoOrNull(status.lastGoodAt ?? legacy.costs.syncedAt?.[provider]);
       if (!good) return;
-      const rows = [...list(legacy.costs.rows), ...list(legacy.costs.usage)].filter((r) => r?.provider === provider && isDay(r.date));
-      const first = rows.map((r) => r.date).reduce((a, b) => minDay(a, b), isDay(status.coverageFrom) ? status.coverageFrom : null);
+      const rows = linesOf(provider);
+      const { first, isKnown } = knownOf(provider, good);
       const last = dayOf(new Date(good));
       if (!first || first > last) return;
 
@@ -236,6 +258,7 @@ export function importLegacy(app, legacy) {
         }
       }
       for (const day of eachDay(first, last)) {
+        if (!isKnown(day)) continue;
         const began = measured && day === first && readings[0] && dayOf(new Date(readings[0].at)) === first;
         const state = partialDays.has(day) || began ? 'partial' : long.has(day) ? 'spread' : 'complete';
         store.insert('coverage', { account_id: accounts.get(provider), day, state, reason: partialDays.has(day) ? 'imported_partial' : began ? 'first_reading' : null, known_ms: state === 'partial' && day === last && measured ? Date.parse(good) - Date.parse(`${day}T00:00:00Z`) : null, checked_at: good });

@@ -7,6 +7,7 @@ This page helps you connect Deepgram, so you see what each API key costs per day
 | Shows | Spend per day, credit left and how long it lasts, credit purchases |
 | Spend | Reported by Deepgram, in US dollars |
 | Split by | API key, then product |
+| Quantities | None. Deepgram's cost report has only amounts |
 | History | Up to a year |
 | Key | A key that may read billing |
 | Tested | With made-up answers in the documented format. Not yet confirmed on a live account. |

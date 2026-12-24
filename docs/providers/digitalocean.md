@@ -7,6 +7,7 @@ This page helps you connect DigitalOcean, so you see what each of its projects c
 | Shows | Spend per day and project, tax, prepaid balance, spend alerts |
 | Spend | Reported by DigitalOcean, in US dollars |
 | Split by | Project |
+| Quantities | None. The cost report has only amounts and a number of resources |
 | History | Back to December 1, 2025, where DigitalOcean's cost data starts |
 | Key | Personal access token with three read scopes |
 | Tested | With made-up answers in the documented format. Not yet confirmed on a live account. |
