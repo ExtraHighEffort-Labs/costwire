@@ -11,7 +11,7 @@ It is free and open source, and it runs on your own computer. There is no accoun
 
 *All pictures show the built-in demo. Its names and amounts are invented.*
 
-**[Download](#1-download-and-start) · [Let your agent set it up](#let-your-coding-agent-set-it-up) · [Getting started](docs/getting-started.md) · [How to use each page](docs/using-costwire.md) · [All guides](docs/README.md)**
+**[Try the browser demo](https://extrahigheffort-labs.github.io/costwire/demo/) · [Download](#1-download-and-start) · [Let your agent set it up](#let-your-coding-agent-set-it-up) · [Getting started](docs/getting-started.md) · [How to use each page](docs/using-costwire.md) · [All guides](docs/README.md)**
 
 ## Quick start
 
