@@ -25,7 +25,7 @@ This page helps you install CostWire, start it, update it and remove it.
 
 You need Windows, macOS or Linux, a browser from 2024 or later, and about 200 MB of free space. You do not create an account.
 
-CostWire is not in the npm registry yet. That means `npx costwire` and `npm install --global costwire` do not work. Use one of the ways above.
+Install only from the GitHub release or the source repository. There is no official CostWire package on the npm registry.
 
 > [!NOTE]
 > CostWire was built and tried on Windows 11. Its automatic tests also run on Linux. The downloads for macOS, Linux and Windows on ARM, and the Docker image, have not been started on such a computer yet.

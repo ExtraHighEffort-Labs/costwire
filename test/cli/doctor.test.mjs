@@ -171,7 +171,7 @@ test('data that cannot be opened is a problem, and data that is not there is non
   writeFileSync(path.join(dir, 'costwire.db'), 'this is no database');
   const broken = await costwire(['doctor'], { dir });
   assert.equal(broken.code, 1);
-  assert.match(broken.out, /^problem +Data +.*damaged/m);
+  assert.match(broken.out.replace(/\r?\n +/g, ' '), /^problem +Data +.*the file is damaged/m);
   const none = path.join(dir, 'other');
   assert.equal((await costwire(['doctor'], { dir: none })).code, 0);
   assert.equal(existsSync(none), false);

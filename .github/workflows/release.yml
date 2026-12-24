@@ -1,7 +1,6 @@
 name: Release
 
-# Pushing a tag like v0.1.106 prepares a release. Nothing is public until a person says so: on
-# GitHub it is a draft, and on npm the package waits for the approval of a maintainer.
+# A version tag creates a draft for manual verification on GitHub.
 on:
   push:
     tags: ["v*"]
@@ -60,26 +59,3 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-
-  # There is no npm token anywhere. npm trusts this file in this repository, and only to put a
-  # version aside. Set the variable NPM_RELEASE to "on" once that is set up.
-  npm:
-    name: Hand over to npm
-    needs: draft
-    if: ${{ vars.NPM_RELEASE == 'on' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    environment: npm
-    permissions:
-      id-token: write # to show npm which file is asking
-    steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: packages
-          path: dist
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: "26"
-          registry-url: https://registry.npmjs.org
-          package-manager-cache: false
-      - run: npm stage publish "./dist/costwire-${GITHUB_REF_NAME#v}.tgz" --access public
