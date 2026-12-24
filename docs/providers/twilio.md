@@ -7,6 +7,7 @@ This page helps you connect Twilio, so you see what messages, calls and phone nu
 | Shows | Daily charges. With the Auth Token also the balance |
 | Spend | Reported by Twilio |
 | Split by | Subaccount, then messages, carrier fees, calls, recordings, phone numbers and the rest |
+| Quantities | Recorded minutes, on days without paid transcriptions. None for messages and calls, because kinds with different prices share a line. None for the rest |
 | History | 400 days |
 | Key | A restricted API key that can only read usage, or the Auth Token |
 | Tested | With a live account, and with made-up answers in the documented format |

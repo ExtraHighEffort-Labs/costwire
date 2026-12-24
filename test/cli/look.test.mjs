@@ -342,3 +342,43 @@ test('an amount nobody could read is unknown in the terminal as well', async (t)
   assert.match(out, /^All spend +.*\$300\.00 +unknown +unknown +unknown +\$248\.00 +Not fully known +17$/m);
   assert.doesNotMatch(out, /\$0\.00/);
 });
+
+// ---- why ---------------------------------------------------------------------------------------
+
+test('why explains the open alerts about unusual spend, and says what the dashboard says', async () => {
+  const { out, code } = await demo('why');
+  assert.equal(code, 0);
+  assert.match(out, /^Clayframe used at least \$65\.47 on Dec 15, 2026 {2}alert (\d+)\n/);
+  assert.match(out, /Using more added \$59\.24 and for \$0\.88 less not everything could be read\./);
+  assert.match(out, /^gpt-image-2, output_tokens +\$3\.34 +\$57\.80 +\+\$54\.46 +1\.93 million tokens$/m);
+  assert.match(out, /^Amazon CloudFront +\$0\.36 +unknown +unknown$/m, 'what could not be read is not nothing');
+  const [, id] = /alert (\d+)/.exec(out);
+  assert.equal((await demo('why', id)).out, out);
+  const [found] = JSON.parse((await demo('why', '--json')).out);
+  assert.deepEqual([found.alert, found.changes[0].cuts[0].rows[0].now], [Number(id), '57.8']);
+  assert.equal(JSON.parse((await demo('why', id, '--json')).out).alert, Number(id));
+});
+
+test('why compares two periods', async () => {
+  const { out } = await demo('why', '--month', '2026-11', '--against', '2026-10', '--project', 'Inkwren');
+  assert.match(out, /^November 2026, next to October 2026\nOnly days that are over\.\n/);
+  assert.match(out, /^Model or item +October 2026 +November 2026 +Change +Used$/m);
+  assert.match(out, /- The two are not equally long: 30 days and 31 days\./);
+  const said = JSON.parse((await demo('why', '--month', '2026-11', '--against', '2026-10', '--json')).out);
+  // The report about each month has the same totals before credits.
+  for (const [month, total] of [['2026-11', said.changes[0].now], ['2026-10', said.changes[0].usual]]) {
+    const { rows } = JSON.parse((await demo('report', 'providers', '--month', month, '--gross', '--json')).out).tables.find((x) => x.rows.some((r) => r.provider || r.name));
+    assert.ok(rows.length && Number(total) > 0);
+  }
+  assert.match((await demo('why', '--days', '7')).out, /next to/);
+});
+
+test('why says what it cannot do', async () => {
+  const wrong = async (words, code, ...argv) => { const r = await demo('why', ...argv); assert.deepEqual([r.code, words.test(r.err)], [code, true], `${argv.join(' ')}: ${r.err}`); };
+  await wrong(/not the number of an alert/, 2, 'yesterday');
+  await wrong(/This alert was not found/, 1, '99999');
+  await wrong(/Leave out 8, or --month/, 2, '8', '--month', '2026-11');
+  await wrong(/Say what to compare with/, 1, '--month', '2026-11', '--against', 'spring');
+  await wrong(/share some days/, 1, '--month', '2026-11', '--against', '2026-11');
+  assert.match((await costwire(['why'], { now: MOMENT })).out, /There is no data yet/);
+});

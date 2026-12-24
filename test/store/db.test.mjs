@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { copyStore, copyStoreNow, newId, openStore, prepareRestore, putBack, StoreError } from '../../src/store/db.mjs';
-import { SCHEMA_VERSION } from '../../src/store/schema.mjs';
+import { MIGRATIONS, SCHEMA_VERSION } from '../../src/store/schema.mjs';
 import { damage } from '../helpers/damage.mjs';
 
 const DB = pathToFileURL(path.resolve('src/store/db.mjs')).href;
@@ -213,4 +213,71 @@ test('ids are short, readable and never repeat', () => {
   const ids = new Set(Array.from({ length: 5000 }, () => newId('prj')));
   assert.equal(ids.size, 5000);
   for (const id of ids) assert.match(id, /^prj_[0-9a-z]{10}$/);
+});
+
+test('data from before quantities keeps every charge, and says of none how much was used', (t) => {
+  const file = path.join(folder(t), 'costwire.db');
+  const old = openStore(file, { migrations: MIGRATIONS.slice(0, 1) });
+  const at = '2026-12-22T00:00:00.000Z';
+  old.write(() => {
+    const account = old.insert('accounts', { uid: 'a', provider: 'openai', name: 'Work', created_at: at, updated_at: at });
+    const source = old.insert('sources', { account_id: account, kind: 'project', ref: 'p', name: 'P', first_seen: at, last_seen: at });
+    old.insert('entries', { account_id: account, source_id: source, day: '2026-12-01', item: 'x', unit: 'USD', amount: 5n, class: 'reported', origin: 'api' });
+  });
+  old.close();
+  const store = openStore(file);
+  assert.deepEqual({ ...store.get('SELECT day, item, amount, quantity, measure FROM entries') }, { day: '2026-12-01', item: 'x', amount: 5, quantity: null, measure: null });
+  assert.throws(() => store.run('UPDATE entries SET quantity = 0'), /CHECK/, 'nothing used is not known, never zero');
+  assert.equal(store.check(), 'ok');
+  store.close();
+  assert.throws(() => openStore(file, { migrations: MIGRATIONS.slice(0, 1) }), (err) => err.code === 'newer');
+});
+
+test('data that came from 0.1.0 no longer calls days known that Resend had forgotten', (t) => {
+  const file = path.join(folder(t), 'costwire.db');
+  const old = openStore(file, { migrations: MIGRATIONS.slice(0, 2) });
+  const read = '2026-12-10T09:00:00.000Z';
+  const at = '2026-12-10T10:00:00.000Z';
+  // Of 30 days up to December 10, the first is November 11.
+  const days = ['2026-09-11', '2026-11-04', '2026-11-05', '2026-11-10', '2026-11-11', '2026-12-10'];
+  old.write(() => {
+    old.insert('imports', { at, kind: 'legacy', sha256: 'x' });
+    const add = (name, provider, marks, since) => {
+      const account = old.insert('accounts', { uid: name, provider, name, created_at: at, updated_at: at });
+      old.run('INSERT INTO account_sync (account_id, last_good_at, history_from) VALUES (?, ?, ?)', account, read, since);
+      for (const [day, reason, checked] of marks) old.insert('coverage', { account_id: account, day, state: 'complete', reason, checked_at: checked });
+      return account;
+    };
+    const email = (account, day, origin) => old.insert('entries', { account_id: account, source_id: old.insert('sources', { account_id: account, kind: 'domain', ref: day, name: 'example.com', first_seen: at, last_seen: at }), day, item: 'Emails sent', unit: 'emails', amount: 2n, class: 'reported', origin });
+    const imported = days.map((day) => [day, null, read]);
+    // A file says something about October 1 on its own, and nothing about the days around it.
+    const mail = add('mail', 'resend', [...imported, ['2026-10-01', 'file', read]], '2026-09-11');
+    email(mail, '2026-10-01', 'import');
+    email(mail, '2026-12-10', 'legacy');
+    email(add('longer', 'resend', imported, '2026-09-11'), '2026-11-05', 'legacy');
+    // 0.1.0 replaced the last 90 days, from September 11 on. An older email stayed from an earlier read.
+    email(add('gap', 'resend', [['2026-09-01', null, read], ...imported], '2026-09-01'), '2026-09-01', 'legacy');
+    add('openai', 'openai', imported, '2026-09-11');
+    // Read by CostWire itself on December 10, and saved after midnight.
+    add('later', 'resend', [['2026-11-11', null, '2026-12-11T00:00:05.000Z'], ['2026-12-10', null, '2026-12-11T00:00:05.000Z']], '2026-11-11');
+  });
+  const entries = () => store.all('SELECT * FROM entries ORDER BY id').map((e) => ({ ...e }));
+  let store = old;
+  const before = entries();
+  old.close();
+  store = openStore(file);
+  const known = Object.fromEntries(['mail', 'longer', 'gap', 'openai', 'later'].map((uid) => [uid, [
+    store.get('SELECT s.history_from AS day FROM account_sync s JOIN accounts a ON a.id = s.account_id WHERE a.uid = ?', uid).day,
+    store.all('SELECT day FROM coverage c JOIN accounts a ON a.id = c.account_id WHERE a.uid = ? ORDER BY day', uid).map((c) => c.day),
+  ]]));
+  assert.deepEqual(known, {
+    mail: ['2026-11-11', ['2026-10-01', '2026-11-11', '2026-12-10']],
+    longer: ['2026-11-05', ['2026-11-05', '2026-11-10', '2026-11-11', '2026-12-10']],
+    gap: ['2026-09-01', ['2026-09-01', '2026-11-11', '2026-12-10']],
+    openai: ['2026-09-11', days],
+    later: ['2026-11-11', ['2026-11-11', '2026-12-10']],
+  });
+  assert.deepEqual(entries(), before, 'no email and no charge is touched');
+  assert.equal(store.check(), 'ok');
+  store.close();
 });

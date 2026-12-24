@@ -412,3 +412,10 @@ test('knows a Claude key by its shape', () => {
   const keysSeen = ['sk-ant-admin01-', 'sk-ant-api03-', 'sk-ant-oat01-', 'sk-proj-', 'sk-'].map((start) => looksLike(`${start}not-a-real-key-0000000000`));
   assert.deepEqual(keysSeen, [true, true, false, false, false]);
 });
+
+test('no charge has a quantity: the report counts requests, and those are not what is charged', async () => {
+  const one = row('2026-12-01', {}, '100.000000');
+  const r = await syncWith(claude, routes(report([{ ...one, cost: { ...one.cost, requests: 12 } }])));
+  assert.deepEqual(r.entries.map((e) => [e.amount, e.quantity, e.measure]), [['1', null, null]]);
+  assert.equal(claude.can.counts, undefined);
+});

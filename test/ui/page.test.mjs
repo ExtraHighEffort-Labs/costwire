@@ -168,6 +168,78 @@ test('a page left open over midnight does not call the old month the new one', a
   assert.doesNotMatch(squeeze(page.text(page.main)), /\$310\.00 this month/);
 });
 
+test('an alert about an unusual day says what went up', async (t) => {
+  const page = await demo(t, '/alerts');
+  const alert = (await page.api('/alerts')).open.find((a) => a.kind === 'spike');
+  await page.click('link', alert.title, page.main);
+  const table = () => page.dialog.querySelector('table');
+  const line = (name) => page.text([...table().querySelectorAll('tbody tr')].find((r) => page.text(r).startsWith(name)));
+  assert.match(page.text(page.dialog), /What went up Clayframe at OpenAI Studio went up by \$59\.24\. Using more added \$59\.24 and for \$0\.88 less not everything could be read\. Prices were about the same\. What went up most is gpt-image-2, output_tokens: \$57\.80, up from \$3\.34\./);
+  assert.match(page.text(page.dialog), /How sure this is AWS could not be read in full for this day\./);
+  assert.match(line('gpt-image-2, output_tokens'), /OpenAI \$3\.34 ?111,249 tokens \$57\.80 ?1\.93 million tokens \+\$54\.46$/);
+  assert.match(line('Amazon CloudFront'), /\$0\.36 unknown unknown$/, 'what could not be read is not nothing');
+  sound(page);
+  await page.choose('Split by', 'Account', page.dialog);
+  assert.match(line('OpenAI Studio'), /\$3\.96 \$63\.20 \+\$59\.24$/);
+  sound(page);
+  assert.ok(!page.has('link', /^Set a budget/, page.dialog), 'Clayframe has one');
+  await page.click('link', 'OpenAI Studio', table());
+  assert.deepEqual([page.dialog, page.title], [null, 'Spend']);
+  assert.match(page.text(), /\$63\.20/);
+  sound(page);
+
+  // Other kinds are as they were, and ask for nothing more.
+  const other = (await page.api('/alerts')).open.find((a) => a.kind === 'balance');
+  page.asked.length = 0;
+  await page.open(`/alerts/${other.id}`);
+  assert.ok(!page.text(page.dialog).includes('What went up') && !page.asked.some((a) => a.includes('investigation')));
+});
+
+test('two periods are compared, and others can be chosen', async (t) => {
+  const page = await demo(t, '/spend?month=2026-11');
+  await page.click('link', 'What changed', page.main);
+  assert.deepEqual([page.title, page.address], ['What changed', '/spend/changes?month=2026-11']);
+  const text = () => page.text();
+  assert.match(text(), /November 2026, next to October 2026\. Only days that are over\./);
+  // The same numbers as the API and the page about spend, before credits.
+  const said = await page.api('/spend/changes?month=2026-11');
+  const usd = said.changes[0];
+  assert.deepEqual(usd.without, ['DeepSeek']);
+  assert.ok(text().includes(`Without DeepSeek, it came to ${dollars(usd.now)}, ${dollars(usd.usual === usd.now ? '0' : String(Math.abs(Number(usd.extra)).toFixed(6)))} ${Number(usd.extra) < 0 ? 'less' : 'more'} than ${dollars(usd.usual)}.`), text().slice(0, 400));
+  assert.match(text(), /DeepSeek is left out on both sides/);
+  sound(page);
+
+  await page.click('button', 'The time before');
+  await page.fill('Compare with a month', 'September 2026');
+  assert.equal(page.address, '/spend/changes?month=2026-11&against=2026-09');
+  assert.match(text(), /November 2026, next to September 2026/);
+  await page.click('button', 'September 2026');
+  await page.fill('From', '2026-10-05');
+  await page.fill('To', '2026-10-09');
+  await page.click('button', 'Compare');
+  assert.match(text(), /next to Oct 5 to 9\b/);
+  assert.match(text(), /not equally long: 30 days and 5 days/);
+  sound(page);
+  // Days that cannot be compared are explained, and the choice stays there.
+  await page.open('/spend/changes?month=2026-11&against=2026-11-20..2026-12-02');
+  assert.match(text(), /These two cannot be compared.*share some days/);
+  assert.ok(page.has('button', 'Filter'));
+  sound(page);
+  await page.open('/spend/changes?month=2026-11&provider=openai');
+  await page.choose('Split by', 'Key', page.main);
+  assert.ok(page.has('link', 'Inkwren', page.main));
+  // Fixed costs are no account, and still have a name where one is chosen.
+  await page.open('/spend/changes?month=2026-11&account=fixed');
+  assert.ok(page.has('button', /Fixed costs/) && !text().includes('…'), text().slice(0, 300));
+  // With nothing to say about how sure it is, there is no empty heading.
+  const nothing = '/spend/changes?from=2026-11-01&to=2026-11-07&account=fixed&kind=tax';
+  assert.deepEqual((await page.api(nothing)).certainty, []);
+  await page.open(nothing);
+  assert.match(text(), /Nothing to compare/);
+  assert.ok(!text().includes('How sure this is'));
+  sound(page);
+});
+
 test('an alert is put aside and taken back', async (t) => {
   const page = await demo(t, '/alerts');
   const lists = async () => { const a = await page.api('/alerts'); return Object.fromEntries(['open', 'snoozed', 'dismissed'].map((k) => [k, a[k].length])); };

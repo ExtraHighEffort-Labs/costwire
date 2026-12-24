@@ -468,3 +468,39 @@ test('recognizes Twilio ids and points out mixed-up fields', () => {
   assert.match(problem({ ...KEY, keySid: MAIN }), /starts with SK/);
   assert.match(problem({ ...KEY, keySid: 'my key' }), /SK followed by/);
 });
+
+test('only recorded minutes have a quantity, because messages and calls have several prices', async () => {
+  const day = '2026-12-01';
+  // category: price, usage, usage_unit
+  const bill = {
+    totalprice: ['20', '20', 'usd'],
+    sms: ['0.79', '100', 'messages'],
+    mms: ['0.2', '10', 'messages'],
+    calls: ['1.4', '100', 'minutes'],
+    'calls-client': ['0.1', '25', 'minutes'],
+    recordings: ['0.025', '10', 'minutes'],
+    phonenumbers: ['1.15', '1', 'numbers'],
+  };
+  const read = async (over = {}) => {
+    const rows = Object.entries({ ...bill, ...over }).map(([category, [price, usage, usage_unit]]) => ({ ...record(MAIN, category, day, day, price, 'usd'), count: '7', count_unit: 'calls', usage, usage_unit }));
+    const r = await syncWith(twilio, [[API, ({ url }) => ({ next_page_uri: null, usage_records: rows.filter((x) => [null, x.category].includes(url.searchParams.get('Category'))) })]], { credentials: KEY });
+    assert.deepEqual([r.gaps, r.rejected], [[], []]);
+    return Object.fromEntries(r.entries.map((e) => [e.item, [e.amount, e.quantity, e.measure]]));
+  };
+  assert.deepEqual(await read(), {
+    'Texting · messages': ['0.99', null, null],
+    'Calls · minutes': ['1.5', null, null],
+    'Calls · recordings': ['0.025', '10', 'minutes'],
+    'Phone numbers': ['1.15', null, null],
+    'Other Twilio charges': ['16.335', null, null],
+  });
+  assert.deepEqual(twilio.can.counts, ['minutes']);
+  const recorded = async (over) => (await read(over))['Calls · recordings'];
+  // The documentation calls them minutes. This is what a real account answers.
+  assert.deepEqual(await recorded({ recordings: ['0.025', '10', 'recorded-minutes'] }), ['0.025', '10', 'minutes']);
+  assert.deepEqual(await recorded({ transcriptions: ['0.5', '10', 'minutes'] }), ['0.525', null, null], 'transcribing has another price');
+  assert.deepEqual(await recorded({ transcriptions: ['0', '10', 'minutes'] }), ['0.025', '10', 'minutes'], 'transcribing was free');
+  assert.deepEqual(await recorded({ recordings: ['0.025', '600', 'seconds'] }), ['0.025', null, null], 'another unit than documented');
+  assert.deepEqual(await recorded({ recordings: ['0.025', null, 'minutes'] }), ['0.025', null, null], 'not said');
+  assert.deepEqual(await recorded({ recordings: ['-0.025', '10', 'minutes'] }), ['-0.025', null, null], 'money back');
+});

@@ -7,6 +7,7 @@ This page helps you connect MongoDB Atlas, so you see what each project and clus
 | Shows | Cost per day from your invoices, with tax, credit and refunds |
 | Spend | Reported by MongoDB |
 | Split by | Project, then service and cluster |
+| Quantities | What was used, in MongoDB's units, such as server hours. None for very small amounts, discounted prices, support, tax, credit and refunds |
 | History | Up to a year |
 | Key | Service account with the role Organization Billing Viewer |
 | Tested | With made-up answers in the documented format. Not yet confirmed on a live account. |

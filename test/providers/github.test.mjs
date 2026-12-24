@@ -42,6 +42,50 @@ test('gives the cost and the discount per day, repository and product', async ()
   assert.deepEqual(r.gaps, []);
 });
 
+const used = (r) => r.entries.map((e) => [e.item, e.kind, e.amount, e.quantity, e.measure]);
+
+test('says how much was used, for usage only', async () => {
+  const r = await syncWith(github, [ORG, [ORG_USAGE, {
+    usageItems: [
+      linux('2026-12-05', 'harbor/web', 0.6, 0.45),
+      { ...linux('2026-12-05', 'harbor/web', 0.0084, 0), sku: 'Actions storage', quantity: 25, unitType: 'GigabyteHours', pricePerUnit: 0.000336 },
+      { ...linux('2026-12-05', undefined, 19, 0), product: 'Copilot', sku: 'copilot_for_business', quantity: 1, unitType: 'user-months' },
+    ],
+  }]], forOrg);
+  assert.deepEqual(used(r), [
+    ['Actions Linux', 'usage', '0.6', '100', 'minutes'],
+    ['Actions Linux', 'discount', '-0.45', null, null],
+    ['Actions storage', 'usage', '0.0084', '25', 'GigabyteHours'],
+    ['copilot_for_business', 'fee', '19', null, null],
+  ]);
+});
+
+test('two charges on one line add up what they used, unless one of them does not say it', async () => {
+  const both = async (...more) => used(await syncWith(github, [ORG, [ORG_USAGE, {
+    usageItems: more.map((m, i) => ({ ...linux('2026-12-05', ['harbor/web', 'web'][i], [0.6, 0.3][i], 0), ...m })),
+  }]], forOrg));
+  assert.deepEqual(await both({ quantity: 100 }, { quantity: 50 }), [['Actions Linux', 'usage', '0.9', '150', 'minutes']]);
+  assert.deepEqual(await both({ quantity: 100 }, { quantity: undefined }), [['Actions Linux', 'usage', '0.9', null, null]]);
+  assert.deepEqual(await both({ quantity: 100 }, { quantity: 50, unitType: 'hours' }), [['Actions Linux', 'usage', '0.9', null, null]]);
+});
+
+test('a quantity that was rounded does not fit its amount, and is not given', async () => {
+  const storage = (day, quantity, grossAmount) => ({ ...linux(day, 'harbor/web', grossAmount, 0), sku: 'Actions storage', quantity, unitType: 'GigabyteHours', pricePerUnit: 0.000336 });
+  // 1.4 and 1.6 GB-hours, written as 1 and 2: the price would seem to have halved.
+  const r = await syncWith(github, [ORG, [ORG_USAGE, { usageItems: [storage('2026-12-05', 1, 0.0004704), storage('2026-12-06', 2, 0.0005376), storage('2026-12-07', 1000, 0.336), storage('2026-12-07', 1, 0.0004704)] }]], forOrg);
+  assert.deepEqual(used(r).map((e) => e.slice(2)), [['0.0004704', null, null], ['0.0005376', null, null], ['0.3364704', null, null]], 'one that does not fit speaks for its whole line');
+});
+
+test('a quantity that cannot be read is unknown, and the amount still counts', async () => {
+  for (const wrong of [{ quantity: undefined }, { quantity: null }, { quantity: 'many' }, { quantity: -5 }, { unitType: undefined }]) {
+    const r = await syncWith(github, [ORG, [ORG_USAGE, { usageItems: [linux('2026-12-05', 'harbor/web', 0.6, 0, wrong)] }]], forOrg);
+    assert.deepEqual([used(r), r.rejected], [[['Actions Linux', 'usage', '0.6', null, null]], []], JSON.stringify(wrong));
+  }
+  // A line that only names the product can be about several things with different prices.
+  const r = await syncWith(github, [ORG, [ORG_USAGE, { usageItems: [linux('2026-12-05', 'harbor/web', 0.6, 0, { sku: undefined })] }]], forOrg);
+  assert.deepEqual(used(r), [['Actions', 'usage', '0.6', null, null]]);
+});
+
 test('asks with the documented headers and parameters', async () => {
   const r = await syncWith(github, [ORG, [ORG_USAGE, { usageItems: [] }]], forOrg);
   assert.deepEqual(r.calls.map((c) => c.url.href), [

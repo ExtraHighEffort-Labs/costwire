@@ -7,6 +7,7 @@ This page helps you connect Together AI, so you see what each of its projects co
 | Shows | Spend per day, up to yesterday |
 | Spend | Reported by Together, in US dollars |
 | Split by | Project, then product and model |
+| Quantities | Units of each product, such as tokens or GPU hours. Together does not name the unit. None for reservations and other fixed charges |
 | History | Up to a year |
 | Key | Organization API key. It cannot run models |
 | Tested | With made-up answers in the documented format. Not yet confirmed on a live account. |

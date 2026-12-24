@@ -7,6 +7,7 @@ This page helps you connect fal.ai, so you see what each API key and model costs
 | Shows | Spend per day, credits left and how long they last |
 | Spend | Reported by fal |
 | Split by | API key, then model. Your own Serverless apps by app |
+| Quantities | Seconds for Serverless apps, per type of machine. None for models, because one model can have several prices, and none for discounts |
 | History | 400 days |
 | Key | API key with three read-only permissions. It cannot run models |
 | Tested | With made-up answers in the documented format. Not yet confirmed on a live account. |

@@ -11,6 +11,7 @@ The commands are written the way you type them after an installation with npm. I
 | [demo](#demo) | Opens a dashboard with invented data |
 | [autostart](#autostart) | Starts CostWire when you sign in to your computer |
 | [report](#report) | Shows what you spent, in the terminal or as a file |
+| [why](#why) | Explains unusual days, or what changed between two periods |
 | [accounts](#accounts) | Shows when each account was read, and what went wrong |
 | [sources](#sources) | Shows what each bill is split by, and the project it counts toward |
 | [sync](#sync) | Reads your accounts now |
@@ -222,6 +223,45 @@ Saved the report “Projects” to /home/you/december.csv
 
 Name a report when you save one. Without a name, `--csv` gives the table of version 0.1.0: dollars before credits, without fixed costs. `--json` without a name gives where things stand now, and takes no period or filter.
 
+## why
+
+Says why spending changed.
+
+```sh
+costwire why --demo
+```
+
+The beginning of what it prints:
+
+```text
+Clayframe used at least $65.47 on Dec 15, 2026  alert 8
+A usual day is $7.07, before credits. That is $58.40 more, mostly from OpenAI Studio.
+
+Clayframe at OpenAI Studio went up by $59.24.
+Using more added $59.24 and for $0.88 less not everything could be read. Prices were about the same.
+What went up most is gpt-image-2, output_tokens: $57.80, up from $3.34.
+It used 1.93 million tokens, up from 111,249. 1 million tokens cost $30.00, about the same.
+```
+
+- **Without a period**, it explains every open alert about an unusual day or a higher level. Add the number of an alert to see only that one: `costwire why 8`.
+- **With a period**, it compares two periods. Only days that are over count. Without `--against`, it is the period before.
+
+```sh
+costwire why --month 2026-11 --against 2026-10 --demo
+costwire why --period 7d --project Kitebook --demo
+```
+
+| Option | What it does |
+|---|---|
+| `--month`, `--from`, `--to`, `--days`, `--period` | The period, as for [report](#choose-what-counts) |
+| `--against DAYS` | What to compare it with: a month (`2026-11`), a year (`2025`), a day, or two days with two dots between them (`2026-10-01..2026-10-15`) |
+| `--project`, `--provider`, `--account` | Only this one. You can repeat them |
+| `--currency CODE` | Converts amounts to this currency. `none` keeps each its own |
+| `--json` | Prints it as JSON |
+| `--demo`, `--now TIME`, `--data FOLDER` | As for [report](#choose-what-counts) |
+
+[How it is worked out](accounting.md#what-went-up)
+
 ## accounts
 
 Shows every account: how its key is kept, when it was last read, and what went wrong.
@@ -384,11 +424,11 @@ costwire doctor
 ```
 
 ```text
-ok       CostWire          0.1.107 on Node 24.16.0, win32 10.0.26300 (x64)
+ok       CostWire          0.1.110 on Node 24.16.0, win32 10.0.26300 (x64)
 ok       Settings files    none
 ok       Dashboard         not running
 ok       Keys are kept in  Windows data protection (encrypted)
-ok       Data              ~\AppData\Local\CostWire\costwire.db, 264 KB, format 1, 0 charges
+ok       Data              ~\AppData\Local\CostWire\costwire.db, 264 KB, format 3, 0 charges
 ok       Data check        SQLite found nothing wrong
 note     Backups           none yet. "costwire backup" makes one.
 ok       Accounts          2 connected: DeepSeek and OpenAI
@@ -420,5 +460,5 @@ To see which version you have:
 
 ```text
 $ costwire version
-0.1.107
+0.1.110
 ```

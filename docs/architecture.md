@@ -96,7 +96,7 @@ A total is a sum over cells. A breakdown is the same cells, grouped in another w
 |---|---|
 | `accounts`, `credentials`, `account_sync`, `syncs` | Accounts, **where** their keys are, and what each reading did. Never a key |
 | `loose_keys` | Where a key is that no account needs any more, until it is really deleted |
-| `sources`, `source_names`, `entries`, `coverage`, `revisions` | The ledger: what was charged, for what, which days are known, and what changed later |
+| `sources`, `source_names`, `entries`, `coverage`, `revisions` | The ledger: what was charged, for what, how much was used if the provider said it, which days are known, and what changed later |
 | `readings`, `balance_events` | Balances and top-ups |
 | `projects`, `assignments`, `project_rules`, `changes` | Which project a cost belongs to, since when, and how to undo it |
 | `credits`, `budgets`, `expenses`, `revenue`, and the tables that belong to them | What you entered |
@@ -163,4 +163,4 @@ The tests do not check how things look. Before a release, a person goes through 
 
 **In a container there is no start without a token.** A program there has to answer requests from outside the container, so "only this computer" does not protect it.
 
-**No alerts by email.** That would need a server, or a password for one. Alerts stay in the dashboard for now.
+**No alerts by email.** That would need a server, or a password for one. Alerts stay in the dashboard for now. Messages that you switch on yourself are on the [roadmap](../ROADMAP.md).

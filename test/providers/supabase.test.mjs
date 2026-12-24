@@ -360,3 +360,9 @@ test('only a Supabase access token is recognized by its shape', () => {
   assert.ok(supabase.credential.looksLike('sbp_fcxxxxxxxxxxxxxxxxxxxxxxxx'));
   for (const text of ['sbp_', 'sb_secret_xxxxxxxxxxxxxxxxxxxxxxxx', 'eyJxxxxxxxxxxxxxxxxxxxxxxxxxxx']) assert.ok(!supabase.credential.looksLike(text));
 });
+
+test('an invoice has no quantity: it is one amount for many things', async () => {
+  const r = await sync({ [`GET ${ORG}/billing/invoices`]: page([invoice('2026-12-06T00:00:00Z', '47.53', { quantity: 3, amount_refunded: '10.00' })]) }, YEAR);
+  assert.deepEqual(r.entries.map((e) => [e.item, e.amount, e.quantity, e.measure]), [['Invoice', '47.53', null, null], ['Refund', '-10', null, null]]);
+  assert.equal(supabase.can.counts, undefined);
+});

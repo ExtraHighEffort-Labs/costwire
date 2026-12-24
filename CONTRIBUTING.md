@@ -65,7 +65,7 @@ You need Git and Node.js 22.16 or newer. There is nothing to install and nothing
 - **A number is never invented.** What is not known is shown as unknown. A missing amount has to fail or be reported as a gap. It never becomes zero, and it is never filled in with a guess that is not marked as one.
 - **Money is exact.** Amounts are whole billionths in a `BigInt`. Never use `Number` for them. `src/engine/money.mjs` has what you need.
 - **Every number has one source.** The dashboard, the command line and the reports ask the same functions in `src/app`. If you need a total, use the function that exists.
-- **Nothing leaves the computer,** except requests to the providers someone connected and for exchange rates they asked for. No telemetry, no update check, no fonts or scripts from other servers.
+- **Nothing leaves the computer,** except requests to the providers someone connected and for exchange rates they asked for. No telemetry, no update check, no fonts or scripts from other servers. The notifications on the [roadmap](ROADMAP.md) will be an exception, and only for someone who switches them on.
 - **No dependencies.** Node has enough built in. The few small things the page uses are part of the repository, and so are [their licenses](THIRD-PARTY-NOTICES.md).
 - **No real data in the repository.** Tests, examples and screenshots use invented names and amounts.
 - **Plain words.** Write "The key was refused", not "Authentication failure (401)". Say what someone can do about it.
@@ -80,7 +80,7 @@ Keep it small and about one thing. For anything larger, open an issue first, so 
 4. Run `npm test`. It has to pass on Windows, macOS and Linux, with Node 22.16, 24 and 26. GitHub checks that for you.
 5. Open a pull request to the branch you started from. If that was `prod`, we move it to the next version before it is merged.
 
-When a version is released, `prod` moves on to the end of its release branch, and that commit gets the tag, such as `v0.1.107`.
+When a version is released, `prod` moves on to the end of its release branch, and that commit gets the tag, such as `v0.1.110`.
 
 You may use any tool to write the change, AI included. You are the one who sends it, so run it, read it and be able to explain it.
 

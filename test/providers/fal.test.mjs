@@ -221,3 +221,43 @@ test('recognizes a whole fal key and says when half of it is missing', () => {
   assert.match(problem({ key: id }), /two parts with a colon/);
   assert.equal(problem({ key: `${id}:${'0f'.repeat(16)}` }), null);
 });
+
+const used = (r) => r.entries.map((e) => [e.item, e.kind, e.amount, e.quantity, e.measure]);
+
+test('a Serverless app comes with its seconds per machine, added up', async () => {
+  const r = await syncWith(fal, [CREDITS, [MODELS, none], [APPS, usage({ '2026-12-05': [
+    seconds('resizer-prod', 'GPU-H100', 1.188, { cost_discount: 0.1 }),
+    seconds('resizer-prod', 'GPU-H100', 0.297, { environment: 'staging', quantity: 300 }),
+    seconds('resizer-prod', 'GPU-H100', 0.6, { quantity: 400, unit_price: 0.0015, is_surge: true }),
+    seconds('resizer-prod', 'GPU-A100', 0.05, { quantity: 100, unit_price: 0.0005 }),
+  ] })]]);
+  assert.deepEqual(used(r), [
+    ['Serverless GPU-H100', 'usage', '1.485', '1500', 'seconds'],
+    ['Serverless GPU-H100', 'discount', '-0.1', null, null],
+    ['Serverless GPU-H100, surge price', 'usage', '0.6', '400', 'seconds'],
+    ['Serverless GPU-A100', 'usage', '0.05', '100', 'seconds'],
+  ]);
+});
+
+test('a model has no quantity, because its line can hold several prices', async () => {
+  const r = await syncWith(fal, [CREDITS, [APPS, none], [MODELS, usage({ '2026-12-05': [
+    call('fal-ai/flux/dev', 0.4, 0), // 4 images at 0.1
+    call('fal-ai/flux/dev', 0.1, 0, web, { quantity: 2, unit_price: 0.05 }),
+    call('fal-ai/kling-video', 1.05, 0, web, { unit: 'second', quantity: 7.5, unit_price: 0.14 }),
+  ] })]]);
+  assert.deepEqual(used(r), [
+    ['fal-ai/flux/dev', 'usage', '0.5', null, null],
+    ['fal-ai/kling-video', 'usage', '1.05', null, null],
+  ]);
+});
+
+test('without readable seconds the cost of an app still counts', async () => {
+  const r = await syncWith(fal, [CREDITS, [MODELS, none], [APPS, usage({ '2026-12-05': [
+    seconds('no-quantity', 'GPU-H100', 0.1, { quantity: undefined }),
+    seconds('malformed', 'GPU-H100', 0.2, { quantity: 'many' }),
+    seconds('below-zero', 'GPU-H100', 0.3, { quantity: -4 }),
+    seconds('no-unit', 'GPU-H100', 0.4, { unit: null }),
+  ] })]]);
+  assert.deepEqual(used(r).map(([, , ...rest]) => rest), [['0.1', null, null], ['0.2', null, null], ['0.3', null, null], ['0.4', null, null]]);
+  assert.deepEqual(r.rejected, []);
+});

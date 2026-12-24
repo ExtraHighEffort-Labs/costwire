@@ -68,9 +68,11 @@ test('asks for the documented reports, a quarter at a time in UTC', async () => 
   const asked = r.calls.map((c) => `${c.url.pathname}${c.url.search}`);
   const first = 'startTime=2026-08-15T00%3A00%3A00Z&endTime=2026-10-01T00%3A00%3A00Z&bucketSize=day';
   const second = 'startTime=2026-10-01T00%3A00%3A00Z&endTime=2026-12-23T00%3A00%3A00Z&bucketSize=day';
+  // Of what can grow, the day before is asked for as well: its size, not its charges.
+  const before = { [first]: first.replace('08-15', '08-14'), [second]: second.replace('10-01', '09-30') };
   assert.deepEqual(asked, [
     '/v2/account',
-    ...[second, first].flatMap((q) => ['', '/pods', '/serverless', '/network-volumes', '/clusters', '/endpoints'].map((path) => `/v2/billing${path}?${q}`)),
+    ...[second, first].flatMap((q) => ['', '/pods', '/serverless', '/network-volumes', '/clusters', '/endpoints'].map((path) => `/v2/billing${path}?${path === '/network-volumes' ? before[q] : q}`)),
     '/v2/account/limits',
     '/v2/billing/balance',
   ]); // no list is read when there is nothing to name
@@ -278,4 +280,83 @@ test('a check proves billing can be read and says when the account stays unknown
   const narrow = await checkWith(runpod, routes({ '/account': noScope }), today);
   assert.deepEqual([narrow.identity, narrow.warnings.length], [null, 1]);
   await assert.rejects(checkWith(runpod, routes({ '/billing': noScope }), today), (err) => err.kind === 'permission');
+});
+
+const used = (r) => r.entries.map((e) => [e.day, e.item, e.amount, e.quantity, e.measure]);
+
+test('the GPU or CPU of a Pod comes with the hours that were billed, and nothing else does', async () => {
+  const r = await syncWith(runpod, routes({
+    '/billing/pods': report([
+      pod('2026-12-20', 'pod_1', 11.1, 0, 1.24, 12.34),
+      pod('2026-12-20', 'pod_2', 0, 0.6, 0, 0.6),
+      pod('2026-12-21', 'pod_1', 8.5, 0.05, 0, 8.55), // one time for both
+    ]),
+    // The workers can have had different GPUs, and the record does not say so.
+    '/billing/serverless': report([bucket('2026-12-19', { serverlessId: 'sls_1', gpuAmount: 8.5, cpuAmount: 0, diskAmount: 0.4, feeAmount: 0, totalAmount: 8.9, timeBilledMs: 5400000, diskSpaceBilledGb: 20 })]),
+    '/billing/clusters': report([bucket('2026-12-21', { clusterId: 'clu_1', gpuAmount: 95, diskAmount: 3, networkingAmount: 1, totalAmount: 99 })]),
+    '/billing/endpoints': report([bucket('2026-12-20', { totalAmount: 3.21 })]),
+  }));
+  assert.deepEqual(used(r), [
+    ['2026-12-20', 'Pod GPU', '11.1', '12', 'hours'],
+    ['2026-12-20', 'Pod disk', '1.24', null, null],
+    ['2026-12-20', 'Pod CPU', '0.6', '12', 'hours'],
+    ['2026-12-21', 'Pod GPU', '8.5', null, null],
+    ['2026-12-21', 'Pod CPU', '0.05', null, null],
+    ['2026-12-19', 'Serverless GPU', '8.5', null, null],
+    ['2026-12-19', 'Serverless disk', '0.4', null, null],
+    ['2026-12-21', 'Cluster GPU', '95', null, null],
+    ['2026-12-21', 'Cluster disk', '3', null, null],
+    ['2026-12-21', 'Cluster networking', '1', null, null],
+    ['2026-12-20', 'Public endpoints', '3.21', null, null],
+  ]);
+});
+
+test('a time that is missing or unreadable costs no amount, and a total of several parts has none', async () => {
+  const records = [undefined, null, 'half a day', -3600000, 0].map((timeBilledMs, i) => ({ ...pod(`2026-12-1${i}`, 'pod_1', 2, 0, 0, 2), timeBilledMs }));
+  const r = await syncWith(runpod, routes({ '/billing/pods': report([...records, pod('2026-12-15', 'pod_1', 2, 0, 1, 3.5)]) }));
+  assert.deepEqual(used(r), [
+    ...[0, 1, 2, 3, 4].map((i) => [`2026-12-1${i}`, 'Pod GPU', '2', null, null]),
+    ['2026-12-15', 'Pod', '3.5', null, null],
+  ]);
+  assert.deepEqual(r.rejected, []);
+});
+
+test('a volume has GB hours on days that began with the size they ended with', async () => {
+  const volume = (day, size, hours, amount, more = {}) => bucket(day, { networkVolumeId: 'vol_1', standardAmount: amount, highPerformanceAmount: 0, totalAmount: amount, timeBilledMs: hours * 3600000, diskSpaceBilledGb: size, ...more });
+  const r = await syncWith(runpod, routes({ '/billing/network-volumes': report([
+    volume('2026-12-14', 100, 10, 0.1), // the first day: the size it began with is not known
+    volume('2026-12-15', 100, 24, 0.24),
+    volume('2026-12-16', 150, 24, 0.3), // made larger at some hour
+    volume('2026-12-17', 150, 24, 0.36),
+    volume('2026-12-18', 150, 24, 0.36, { standardAmount: 0.06, highPerformanceAmount: 0.3 }),
+    volume('2026-12-19', 150, 1.5, 0.02), // Runpod bills volumes by the whole hour
+    volume('2026-12-21', 150, 24, 0.36), // nothing is known of the day before
+    volume('2026-12-22', 150, 15, 0.23, { networkVolumeId: 'vol_2' }),
+  ]) }));
+  assert.deepEqual(used(r), [
+    ['2026-12-14', 'Network volume', '0.1', null, null],
+    ['2026-12-15', 'Network volume', '0.24', '2400', 'GB hours'],
+    ['2026-12-16', 'Network volume', '0.3', null, null],
+    ['2026-12-17', 'Network volume', '0.36', '3600', 'GB hours'],
+    ['2026-12-18', 'Network volume', '0.06', null, null],
+    ['2026-12-18', 'High-performance network volume', '0.3', null, null],
+    ['2026-12-19', 'Network volume', '0.02', null, null],
+    ['2026-12-21', 'Network volume', '0.36', null, null],
+    ['2026-12-22', 'Network volume', '0.23', null, null],
+  ]);
+});
+
+test('a volume keeps its GB hours when a later sync begins on that day', async () => {
+  const all = ['2026-12-10', '2026-12-11', '2026-12-12', '2026-12-13'].map((d) => bucket(d, { networkVolumeId: 'vol_1', standardAmount: 0.24, highPerformanceAmount: 0, totalAmount: 0.24, timeBilledMs: 86400000, diskSpaceBilledGb: 100 }));
+  const answer = ({ url }) => report(all.filter((b) => JSON.stringify(b).includes('2026-12-') && ['2026-12-10', '2026-12-11', '2026-12-12', '2026-12-13'].some((d) => JSON.stringify(b).includes(d) && d >= url.searchParams.get('startTime').slice(0, 10))));
+  for (const from of ['2026-12-11', '2026-12-12']) {
+    const r = await syncWith(runpod, routes({ '/billing/network-volumes': answer }), { range: { from, to: '2026-12-22' } });
+    assert.deepEqual(used(r)[0], [from, 'Network volume', '0.24', '2400', 'GB hours']);
+  }
+});
+
+test('the size on the day before the first one counts when Runpod sends it', async () => {
+  const day = (d) => bucket(d, { networkVolumeId: 'vol_1', standardAmount: 0, highPerformanceAmount: 0.5, totalAmount: 0.5, timeBilledMs: 86400000, diskSpaceBilledGb: 200 });
+  const r = await syncWith(runpod, routes({ '/billing/network-volumes': report([day('2026-11-30'), day('2026-12-01')]) }));
+  assert.deepEqual(used(r), [['2026-12-01', 'High-performance network volume', '0.5', '4800', 'GB hours']]);
 });

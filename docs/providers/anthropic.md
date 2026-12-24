@@ -7,6 +7,7 @@ This page helps you connect Claude, so you see what its API costs per day, API k
 | Shows | Spend and discounts per day |
 | Spend | Reported by Claude, in US dollars, before credits |
 | Split by | API key, then model and token type. On Claude Enterprise: product, then model |
+| Quantities | None. The cost report has no token counts |
 | History | One year, but nothing before January 1, 2026 |
 | Key | Admin key, or a read-only Analytics API key on Claude Enterprise |
 | Tested | With a live account, and with made-up answers in the documented format |

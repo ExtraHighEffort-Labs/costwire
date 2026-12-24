@@ -442,3 +442,69 @@ test('the check reads the charges of today and says whose key it is', async () =
   assert.match(narrow.warnings[0], /no user_read permission/);
   await assert.rejects(checkWith(vast, routes({ '/v0/charges': refused(403) }), today), { kind: 'permission' });
 });
+
+const said = (source, days, [amount, text], metadata) => {
+  const c = charge(source, days, amount, { gpu: amount }, metadata);
+  if (text !== undefined) c.items[0].description = text;
+  return c;
+};
+const used = (r) => r.entries.map((e) => [e.day, e.item, e.amount, e.quantity, e.measure]).sort();
+
+test('a GPU comes with the hours Vast.ai writes into the charge, and nothing else does', async () => {
+  const c = charge('instance-101', ['2026-12-20'], 38.421, { gpu: 37.344, disk: 1.056, bwd: 0.021 });
+  c.items[0].description = '96.000 hours at $0.389/hour'; // the example of the documentation
+  c.items[1].description = '96.000 hours at $0.011/hour'; // not documented for storage, whose size can change
+  const r = await syncWith(vast, routes({ '/v0/charges': list([c]) }));
+  assert.deepEqual(used(r), [
+    ['2026-12-20', 'Download', '0.021', null, null],
+    ['2026-12-20', 'GPU', '37.344', '96', 'hours'],
+    ['2026-12-20', 'Storage', '1.056', null, null],
+  ]);
+});
+
+test('hours are left out when rounding can be more than half a percent of the amount', async () => {
+  const r = await syncWith(vast, routes({ '/v0/charges': list([
+    said('instance-101', ['2026-12-19'], [0.22, '1.000 hours at $0.220/hour']), // 0.00111 of 0.22 is more than 0.0011
+    said('instance-102', ['2026-12-20'], [0.23, '1.000 hours at $0.230/hour']), // 0.001115 of 0.23 is less than 0.00115
+    said('instance-103', ['2026-12-21'], [0.069, '0.167 hours at $0.412/hour']), // 0.00079 of 0.069
+  ]) }));
+  assert.deepEqual(used(r), [
+    ['2026-12-19', 'GPU', '0.22', null, null],
+    ['2026-12-20', 'GPU', '0.23', '1', 'hours'],
+    ['2026-12-21', 'GPU', '0.069', null, null],
+  ]);
+});
+
+test('hours that are missing, malformed or do not come to the amount are left out, and the amount counts', async () => {
+  const texts = [undefined, null, '', 'some hours at $0.500/hour', '24.000 hours', '24.000 hours at $0.500/day', '1.2.3 hours at $0.500/hour', '72.000 hours at $0.500/hour', '24.000 hours at $0.600/hour', '24.000 hours at $0.501/hour'];
+  const r = await syncWith(vast, routes({ '/v0/charges': list(texts.map((text, i) => said(`instance-20${i}`, [`2026-12-1${i}`], [12, text]))) }));
+  assert.deepEqual(used(r), texts.map((_, i) => [`2026-12-1${i}`, 'GPU', '12', null, null]));
+  assert.deepEqual(r.rejected, []);
+});
+
+test('an endpoint has no hours, because its workers have different prices', async () => {
+  const worker = (id, ...rest) => said(`instance-${id}`, ['2026-12-20'], rest, { endpoint_id: 19392 });
+  const r = await syncWith(vast, routes({ '/v0/charges': list([worker(901, 9.336, '24.000 hours at $0.389/hour'), worker(902, 3, '6.000 hours at $0.500/hour')]) }));
+  assert.deepEqual(used(r), [['2026-12-20', 'GPU', '12.336', null, null]]);
+});
+
+test('a day of a longer rental has the hours of that day, and one divided by time has none', async () => {
+  const whole = said('instance-101', ['2026-12-18', '2026-12-20'], [28.8, '72.000 hours at $0.400/hour']);
+  const reading = (days) => syncWith(vast, routes({ '/v0/charges': (call) => list([days[asked(call)] ?? whole]) }));
+  const day = (d, ...rest) => said('instance-101', [d], rest);
+
+  const single = await reading({
+    '2026-12-18': day('2026-12-18', 9.6, '24.000 hours at $0.400/hour'),
+    '2026-12-19': day('2026-12-19', 9.6, '72.000 hours at $0.400/hour'), // about all of it, next to the cost of one day
+    '2026-12-20': said('instance-101', ['2026-12-18', '2026-12-20'], [9.6, '24.000 hours at $0.400/hour']),
+  });
+  assert.deepEqual(used(single), [
+    ['2026-12-18', 'GPU', '9.6', '24', 'hours'],
+    ['2026-12-19', 'GPU', '9.6', null, null],
+    ['2026-12-20', 'GPU', '9.6', '24', 'hours'],
+  ]);
+
+  const divided = await reading({});
+  assert.ok(divided.entries.every((e) => e.class === 'allocated'));
+  assert.deepEqual(used(divided), ['2026-12-18', '2026-12-19', '2026-12-20'].map((d) => [d, 'GPU', '9.6', null, null]));
+});

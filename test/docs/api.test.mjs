@@ -3,7 +3,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
+import { openAlerts } from '../../src/app/alerts.mjs';
+import { investigate } from '../../src/app/investigate.mjs';
+import { openDemo } from '../../src/demo/demo.mjs';
 import { ROUTE_LIST } from '../../src/server/api.mjs';
+import { plainly } from '../helpers/scenes.mjs';
 
 const doc = readFileSync('docs/api.md', 'utf8');
 const between = (from, to) => doc.slice(doc.indexOf(from), to ? doc.indexOf(to) : undefined);
@@ -55,4 +59,16 @@ test('docs/api.md explains every code an error can have, with its status', () =>
   const listed = rows(between('### When something is wrong', '### Asking about spend')).flatMap(([codes, status]) => codes.split(', ').map((c) => [c.replaceAll('`', ''), status.match(/\d+/g).map(Number)]));
   const sorted = (list) => list.map(([code, statuses]) => `${code} ${[...statuses].sort().join(' ')}`).sort();
   assert.deepEqual(sorted(listed), sorted([...found]));
+});
+
+test('the example of an investigation is what the demo answers', () => {
+  const app = openDemo({ now: '2026-12-18T15:30:00Z' });
+  const found = plainly(investigate(app, openAlerts(app).find((a) => a.kind === 'spike').id));
+  const example = JSON.parse(/### `GET \/alerts\/:id\/investigation`\n\n```json\n([^]*?)```/.exec(doc)[1]);
+  const [said, is] = [example.changes[0], found.changes[0]];
+  for (const key of ['unit', 'now', 'usual', 'extra', 'why', 'since', 'state', 'perMonth']) assert.deepEqual(said[key], is[key], key);
+  assert.deepEqual([example.alert, example.labels, said.summary[0], example.certainty[0], said.days[0]], [found.alert, found.labels, is.summary[0], found.certainty[0], is.days[0]]);
+  const [row, real] = [said.cuts[0].rows[0], is.cuts[0].rows[0]];
+  assert.deepEqual([row.name, row.now, row.usual, row.extra, row.used.now], [real.name, real.now, real.usual, real.extra, real.used.now]);
+  app.close();
 });

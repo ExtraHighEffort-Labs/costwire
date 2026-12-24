@@ -253,3 +253,9 @@ test('a check names the team and proves billing can be read', async () => {
   assert.deepEqual(await checkWith(xai, routes([]), today), { identity: { id: TEAM } });
   await assert.rejects(checkWith(xai, routes(() => denied), today), (err) => err.kind === 'permission');
 });
+
+test('no charge has a quantity: per model xAI adds up units with different prices', async () => {
+  const r = await syncWith(xai, routes([series([WEB, 'Chat grok-4.7'], { '2026-12-20': 1.5 })]));
+  assert.deepEqual(r.entries.map((e) => [e.amount, e.quantity, e.measure]), [['1.5', null, null]]);
+  assert.equal(xai.can.counts, undefined);
+});

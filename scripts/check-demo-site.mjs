@@ -52,6 +52,7 @@ async function here(method, address, body = null) {
 const list = async (address, pick) => pick(JSON.parse((await here('GET', address)).text));
 const ids = {
   project: await list('/projects', (a) => a.projects.map((p) => p.key)), account: await list('/accounts?archived=1', (a) => a.map((x) => x.uid)), budget: await list('/budgets', (a) => a.map((b) => b.uid)),
+  investigated: await list('/alerts', (a) => a.open.filter((x) => x.kind === 'spike' || x.kind === 'step').map((x) => x.id)),
   alert: await list('/alerts', (a) => [...a.open, ...a.past].map((x) => x.id)), record: await list('/records', (a) => a.records.filter((r) => r.id).slice(0, 25).map((r) => r.id)), source: await list('/mapping', (a) => a.sources.map((s) => s.id)),
   expense: await list('/expenses', (a) => a.expenses.map((e) => e.uid)), provider: await list('/accounts?archived=1', (a) => [...new Set(a.map((x) => x.provider))]),
 };
@@ -68,6 +69,8 @@ const questions = new Set([
   ...ids.provider.map((id) => `/spend?provider=${id}&group=account&stack=1`), ...classes.map((c) => `/records?class=${c.id}`), ...ids.source.map((id) => `/spend?source=${id}&group=item`), ...ids.expense.map((id) => `/spend?expense=${id}&group=expense&period=12m`),
   ...ids.budget.map((id) => `/budgets/${id}`), ...ids.alert.map((id) => `/alerts/${id}/history`), ...ids.record.map((id) => `/records/${id}`),
   ...reports.flatMap(({ id }) => [`/reports/${id}?rows=200`, `/reports/${id}?period=last_month&basis=gross`, `/reports/${id}/file?format=json`, `/reports/${id}/file?format=csv`]),
+  '/spend/changes', '/spend/changes?from=2026-12-15&to=2026-12-15&against=2026-12-14',
+  ...ids.investigated.map((id) => `/alerts/${id}/investigation`),
   ...MISTAKES,
 ]);
 const [first, second] = ids.project;

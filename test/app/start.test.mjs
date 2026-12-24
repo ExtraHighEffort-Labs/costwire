@@ -201,7 +201,7 @@ test('an upgrade of the format makes a copy first, and a failed one changes noth
   await app.close();
 
   const broken = [...MIGRATIONS, { name: 'broken', sql: "CREATE TABLE later (x TEXT) STRICT; INSERT INTO nowhere VALUES (1);" }];
-  assert.throws(() => testApp({ dataDir: dir, migrations: broken }), /format 2 failed and was undone/);
+  assert.throws(() => testApp({ dataDir: dir, migrations: broken }), /format 4 failed and was undone/);
   app = testApp({ dataDir: dir });
   assert.equal(app.store.get("SELECT COUNT(*) AS n FROM sqlite_master WHERE name = 'later'").n, 0);
   await app.close();
@@ -209,7 +209,7 @@ test('an upgrade of the format makes a copy first, and a failed one changes noth
   app = testApp({ dataDir: dir, now: '2026-12-10T12:10:00Z', migrations: [...MIGRATIONS, { name: 'next', sql: 'CREATE TABLE later (x TEXT) STRICT; DELETE FROM projects;' }] });
   assert.equal(app.store.get('SELECT COUNT(*) AS n FROM projects').n, 0);
   const [latest] = listBackups(app);
-  assert.deepEqual([latest.name, latest.why], ['costwire-2026-12-10-12-10-00-before-format-2.db', 'Before an update of CostWire']);
+  assert.deepEqual([latest.name, latest.why], ['costwire-2026-12-10-12-10-00-before-format-4.db', 'Before an update of CostWire']);
   await app.close();
   // The version before the update opens the copy.
   await replaceDamaged({ dataDir: dir, file: path.join(dir, 'backups', latest.name), now: now() });

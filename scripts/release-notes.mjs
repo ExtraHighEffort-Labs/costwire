@@ -1,6 +1,6 @@
 // Checks that a tag fits what it is put on, and writes what the release says about itself.
 //
-//   node scripts/release-notes.mjs v0.1.107 > release-notes.md
+//   node scripts/release-notes.mjs v0.1.110 > release-notes.md
 
 import { readFileSync } from 'node:fs';
 import path from 'node:path';

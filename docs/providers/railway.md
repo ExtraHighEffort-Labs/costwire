@@ -7,6 +7,7 @@ This page helps you connect Railway, so you see about what each project costs pe
 | Shows | Estimated spend per day and project, included usage, usage limits |
 | Spend | Estimated: measured usage times Railway's published prices |
 | Split by | Project and environment, then CPU, memory, storage, backups and network |
+| Quantities | All of it: vCPU minutes, GB minutes of memory, storage and backups, and GB of network. The price only changes when CostWire's price list does |
 | History | 90 days, which is all Railway keeps |
 | Key | Workspace token |
 | Tested | With made-up answers in the documented format. Not yet confirmed on a live account. |

@@ -124,6 +124,8 @@ Other things a provider may tell you:
 
 **Sources.** A new `kind` of source needs a word in `src/app/names.mjs`.
 
+**How much was used.** If the provider says it for exactly this charge, add `quantity: '1930000'` and `measure: 'tokens'` to the entry, and list the measures in `can.counts`. CostWire then tells more use from a higher price. A wrong quantity makes up a price change, so leave it out when the amount is for several things, when the number includes something free that the amount does not say, or when you are not sure. `measure` has to be the same word every day.
+
 **Units that are not money.** Use what the provider counts as the unit, such as `emails` or `credits`, and name it in `can.usage`. CostWire shows it on the account and never adds it to a money total.
 
 **The end of a balance or a limit.** Say what happens then in `after`, because alerts depend on it:

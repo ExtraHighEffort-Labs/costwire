@@ -124,6 +124,15 @@ The tabs decide how costs are split:
 3. Click **Models and items** to see what it was, or **Projects** to see whose it was.
 4. Click a row to go one step further down.
 
+### Compare two periods
+
+1. On the page **Spend**, click **What changed** at the top.
+2. Choose a period, and next to it what to compare it with: the time before, a month, or any days.
+3. You see how much more or less it was, which project, model or key that came from, and whether more was used or the price changed.
+4. Choose **Model or item**, **Key** or **Account** above the table to split the same change in another way. Click a name to see the charges behind it.
+
+Only days that are over count. **How sure this is** names the accounts that are left out, for example because a day could not be read. [How this is worked out](accounting.md#comparing-two-periods)
+
 ### See only part of the costs
 
 1. Click **Filter**.
@@ -141,6 +150,8 @@ The address in your browser contains the days and the filters, so you can save a
   <source media="(prefers-color-scheme: dark)" srcset="images/line-dark.png">
   <img src="images/line-light.png" alt="One charge, opened: its amount, that it is estimated, the balance readings it was worked out from, and the project it belongs to.">
 </picture>
+
+If the provider says how much was used, the charge shows that, too.
 
 The download button at the top saves the lines as a CSV file, which you can open in a spreadsheet. It is not there with some filters, such as **Kind**.
 
@@ -400,6 +411,22 @@ To change, archive or delete a budget, click it. **Archive** keeps how earlier p
 | **Do not look for these any more** | CostWire stops looking for this kind of alert |
 
 Alerts close by themselves when the reason is gone. You find them under **Past** for half a year.
+
+### See what went up
+
+Alerts about an unusual day, a higher level, or a project that costs money again say what is behind them. Click the alert:
+
+1. **What went up** says where the increase came from and, for one project, whether it goes on.
+2. The table shows what each model or item cost, next to what it usually costs, and how much was used if the provider says it. Choose **Key** or **Account** above it to split the same increase in another way. The choices are only there when there is more than one of them. An alert about several projects begins with the projects.
+3. Click a name to see the charges behind it.
+4. **The last five weeks** shows every day. Click the table button next to it to see the numbers.
+5. **How sure this is** lists what CostWire does not know, such as a day that could not be read, or a provider that does not say how much was used.
+
+If the provider says how much was used, you also see [whether more was used or the price went up](accounting.md#more-used-or-a-higher-price).
+
+If you expected the increase, click **Dismiss**. If the project has no budget yet, there is a link to set one.
+
+[How this is worked out](accounting.md#what-went-up)
 
 ### Get fewer or other alerts
 
