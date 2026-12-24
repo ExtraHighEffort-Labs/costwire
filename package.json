@@ -1,0 +1,54 @@
+{
+  "name": "costwire",
+  "version": "0.1.106",
+  "private": true,
+  "description": "See what AI and cloud services cost you, per project, on your own computer",
+  "keywords": [
+    "costs",
+    "spend",
+    "billing",
+    "finops",
+    "budget",
+    "api-costs",
+    "llm-costs",
+    "openai",
+    "anthropic",
+    "aws",
+    "self-hosted",
+    "local-first",
+    "dashboard"
+  ],
+  "homepage": "https://extrahigheffort-labs.github.io/costwire/",
+  "bugs": "https://github.com/ExtraHighEffort-Labs/costwire/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ExtraHighEffort-Labs/costwire.git"
+  },
+  "license": "Apache-2.0",
+  "author": "ExtraHighEffort Labs",
+  "type": "module",
+  "bin": {
+    "costwire": "bin/costwire.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "public",
+    "NOTICE",
+    "THIRD-PARTY-NOTICES.md",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=22.16"
+  },
+  "scripts": {
+    "start": "node bin/costwire.mjs start",
+    "dashboard": "node src/server.mjs",
+    "demo": "node bin/costwire.mjs demo",
+    "dev": "node scripts/dev.mjs",
+    "sync": "node bin/costwire.mjs sync",
+    "report": "node bin/costwire.mjs report",
+    "sources": "node bin/costwire.mjs sources",
+    "test": "node --test"
+  }
+}

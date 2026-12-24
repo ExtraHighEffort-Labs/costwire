@@ -1,0 +1,25 @@
+# docker compose up --detach      then open http://localhost:4321
+#
+# Put these into a file called .env next to this one:
+#
+#   COSTWIRE_ACCESS_TOKEN=…      required: at least 16 characters that nobody can guess
+#   OPENAI_ADMIN_KEY=…           your keys, by the names in .env.example
+services:
+  costwire:
+    build: .
+    image: costwire
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:4321:4321" # this computer only; leave the address in front
+    env_file: .env
+    environment:
+      COSTWIRE_ACCESS_TOKEN: ${COSTWIRE_ACCESS_TOKEN:?put it into .env, at least 16 characters}
+    volumes:
+      - data:/data
+    read_only: true
+    tmpfs: /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  data:

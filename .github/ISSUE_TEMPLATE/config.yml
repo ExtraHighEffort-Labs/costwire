@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: A security problem
+    url: https://github.com/ExtraHighEffort-Labs/costwire/security/advisories/new
+    about: Please report it privately. Only the maintainers can see it there.
+  - name: A message you do not understand
+    url: https://github.com/ExtraHighEffort-Labs/costwire/blob/prod/docs/troubleshooting.md
+    about: The troubleshooting page explains what messages mean, and what to do.

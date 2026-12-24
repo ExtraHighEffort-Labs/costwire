@@ -1,0 +1,19 @@
+# CostWire has no dependencies of its own. What is left are the actions its checks use and the
+# image its container starts from. The Node in the downloads is in scripts/node.json.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7

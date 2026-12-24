@@ -1,0 +1,21 @@
+name: Something is missing
+description: A provider, or anything else you would like to know about your costs.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: The [roadmap](https://github.com/ExtraHighEffort-Labs/costwire/blob/prod/ROADMAP.md) lists what is planned, and what is not going to happen.
+  - type: textarea
+    id: question
+    attributes:
+      label: What are you trying to find out?
+      description: The question behind it helps more than a finished design.
+      placeholder: I want to know which of my apps uses the most of our database.
+    validations:
+      required: true
+  - type: input
+    id: provider
+    attributes:
+      label: Official documentation
+      description: For a provider, the page that describes how to ask for costs, usage or a balance. CostWire cannot use interfaces that are not documented.
+      placeholder: https://

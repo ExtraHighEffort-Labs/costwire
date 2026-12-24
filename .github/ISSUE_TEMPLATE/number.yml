@@ -1,0 +1,83 @@
+name: A number matches, or does not
+description: You compared CostWire with an invoice. This is the most useful thing you can tell us.
+labels: [numbers]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. This is how we find out which providers match a real bill.
+
+        **Never post a key.** Leave out names, account numbers and everything about your customers. If you would rather not share amounts, say how far apart they are.
+  - type: dropdown
+    id: result
+    attributes:
+      label: Do they match?
+      options:
+        - "Yes, to the cent"
+        - Nearly
+        - "No"
+    validations:
+      required: true
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Provider
+      options:
+        - AWS
+        - Claude
+        - Cloudflare
+        - Deepgram
+        - DeepSeek
+        - DigitalOcean
+        - ElevenLabs
+        - fal.ai
+        - GitHub
+        - Google Cloud
+        - MiniMax
+        - MongoDB Atlas
+        - OpenAI
+        - OpenRouter
+        - Railway
+        - Replicate
+        - Resend
+        - Runpod
+        - Stripe
+        - Supabase
+        - Together AI
+        - Twilio
+        - Vast.ai
+        - Vercel
+        - xAI
+        - A file I imported
+        - A fixed cost
+    validations:
+      required: true
+  - type: input
+    id: period
+    attributes:
+      label: Which month or day?
+      description: One that is over.
+      placeholder: November 2026
+    validations:
+      required: true
+  - type: input
+    id: shown
+    attributes:
+      label: What CostWire shows
+      placeholder: "$41.20 before credits"
+  - type: input
+    id: billed
+    attributes:
+      label: What the invoice says
+      placeholder: "$43.80, of which $2.60 is tax"
+  - type: textarea
+    id: difference
+    attributes:
+      label: What makes the difference
+      description: If you can tell. Something the invoice has and CostWire does not, or the other way round. A plan, a credit, one model, one day.
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of "costwire doctor"
+      description: It holds no names, amounts or keys.
+      render: text
