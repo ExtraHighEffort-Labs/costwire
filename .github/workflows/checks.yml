@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-15, windows-latest]
+        os: [ubuntu-latest, windows-latest]
         node: ["22.16.0", "24", "26"] # the oldest one that works, and the two that are maintained longest
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
@@ -54,7 +54,7 @@ jobs:
 
   pack:
     name: Pack
-    needs: tests
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -84,7 +84,6 @@ jobs:
         include:
           - { os: ubuntu-latest, package: linux-x64 }
           - { os: ubuntu-24.04-arm, package: linux-arm64 }
-          - { os: macos-15, package: macos-arm64 }
           - { os: macos-15-intel, package: macos-x64 }
           - { os: windows-latest, package: windows-x64 }
           - { os: windows-11-arm, package: windows-arm64 }
@@ -107,9 +106,38 @@ jobs:
           PACKAGE: ${{ matrix.package }}
       - run: node scripts/check-package.mjs npm
 
+  # Run all three Node versions and both package checks on one native Apple Silicon host.
+  macos:
+    name: macOS ARM64 tests and downloads
+    needs: pack
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22.16.0"
+      - run: npm test
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - run: npm test
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - run: npm test
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: dist
+      - run: node scripts/check-package.mjs macos-arm64
+      - run: node scripts/check-package.mjs npm
+
   container:
     name: Docker
-    needs: tests
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
