@@ -4,6 +4,11 @@
 
 See what each project earns, trace its costs down to a provider or API key, and try a new subscription price before changing what you charge. CostWire runs on your computer. It's free and open source, with no code changes required.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.png">
+  <img src="docs/images/overview-light.png" width="1280" height="850" alt="The demo shows $1,804 in sales, $477.46 in recorded expenses and $38.25 in fees. The $1,288.29 contribution is marked partial because some costs are missing.">
+</picture>
+
 **Try a price change.** In the [browser demo](https://extrahigheffort-labs.github.io/costwire/demo/), open **Simulator → First month** and move Starter from $12 to $15. With 120 subscribers, the example adds $360 in sales and $349.56 in contribution after extra processing fees. Choose **Discard preview** to return to the original model. The demo uses invented data.
 
 **Where does the money go?** Follow sales through costs and fees in [Money flow](docs/using-costwire.md#overview). Compare two periods in **Spend → What changed** to see which projects, models or keys drove a change. Where providers report quantities, CostWire separates usage changes from price changes.

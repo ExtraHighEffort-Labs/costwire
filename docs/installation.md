@@ -242,7 +242,7 @@ The demo is the whole dashboard with invented apps and amounts. You need no key 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/overview-dark.png">
-  <img src="images/overview-light.png" alt="The first page of the demo: what was spent this month, what the month will come to, the cost of each project and service, alerts, and what is left on each balance.">
+  <img src="images/overview-light.png" alt="The demo shows $1,804 in sales, $477.46 in recorded expenses and $38.25 in fees. The $1,288.29 contribution is marked partial because some costs are missing.">
 </picture>
 
 When you are ready for your own numbers, choose **Connect an account** on the **Welcome** page. [Getting started](getting-started.md) goes through it step by step.
