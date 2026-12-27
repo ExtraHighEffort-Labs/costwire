@@ -194,6 +194,7 @@ All of these start with `/api/v1`. "Takes" lists the parameters of a `GET`, and 
 |---|---|---|
 | `GET /state` | The version, today's date, what is set up, how many alerts are open, what is being read right now | |
 | `GET /overview` | What the first page shows: today, yesterday, the last seven days, this month, an average day, balances, limits, projects, providers, budgets, alerts, and how fresh it all is | |
+| `GET /dashboard` | Financial summary, coverage, daily and running figures, project ranking and cost breakdown. `flow` contains balanced incoming and outgoing amounts or `null` when unavailable. `unit` selects a series without converting it. | period, `project`, `currency`, `unit` |
 | `GET /choices` | The names of every period, kind, category, color and report, for building forms | |
 | `GET /settings` | How amounts are counted and what alerts look for | |
 | `PATCH /settings` | Changes some of them and answers with all | `view: { method, expenses, currency, rates }`, `alerts: { sensitivity, runwayDays, quotaPercent, renewalDays, off }`, `autoProjects`, `revenue`, `syncMinutes` |
@@ -294,6 +295,19 @@ To change an `amount` from a certain day on, send `from` with it: earlier period
 | `GET /budgets/:id` | One budget, day by day, and its earlier periods | |
 | `PATCH /budgets/:id` | Changes it | as above, and `archived` |
 | `DELETE /budgets/:id` | Deletes it | |
+| `GET /invoices` | Saved comparisons and account choices | `id` |
+| `POST /invoices/check` | Preview against recorded charges | `name`, `account`, `from`, `to`, `currency`, `total`, `text` |
+| `POST /invoices` | Recalculate and save a comparison | Same as check, optional `recheck` |
+| `POST /invoices/pdf` | Extract an editable local text draft | `data` (base64) |
+| `GET /calendar` | Calendar and next 7, 30 and 90 days | `month` |
+| `POST /calendar` | Calendar reminders and planned payments | `name`, `day`, `type`, `amount`, `currency` or `remove` |
+| `GET /brief` | Closed-period financial review | `cycle`, `saved` |
+| `GET /brief/file` | Local financial review download | `cycle`, `saved`, `format`, `privacy`, `section` |
+| `GET /desktop` | Desktop and automatic report preferences | |
+| `POST /desktop` | Change local preferences | `tray`, `floating`, `categories`, `reports`, `currency`, `milestone`, `start`, `end` |
+| `GET /planning` | Native currency baseline, saved scenarios, savings ideas and customer allocations | `project`, `month`, `currency` |
+| `POST /planning` | Save an assumption, usage allocation, review or decision | `kind` (scenario, usage, review, action, verify, remove) and its fields |
+| `POST /simulate` | Calculate a hypothetical year without saving | [Scenario fields](financial-tools.md) |
 | `GET /expenses` | Fixed costs, what they `charged` this month and what is still `due`, and the charges of the next 60 days | |
 | `POST /expenses` | Adds one | `name`, `amount`, `currency`, `period` (empty for once), `every`, `startsOn`, `endsOn` and `trialUntil` (only for one that comes round again), `vendor`, `category`, `environment`, `note`, `shares` (a list of `{ project, share }`) |
 | `PATCH /expenses/:id` | Changes it | as above, and `from` |
@@ -528,6 +542,8 @@ Only finished days count. Accounts that were not read on all of these days are i
 - The earlier periods in `GET /budgets/:id` are `over`, `kept` or, when some of their days are not fully known or an amount has no exchange rate, `unsure`.
 
 ### `GET /revenue`
+
+When `enabled` is `false`, CostWire has no revenue entries or provider revenue days. The overall and project rows keep `cost` and `forecastCost`. Their revenue fields, contribution, margin and break-even are `null`. Monthly points keep costs and return `null` for `net` and `netAhead`. A recorded sale followed by a full refund still has zero net sales.
 
 `units` and `projects[].units` hold one entry per currency: `income`, `refunds`, `discounts`, `passedOn`, `sales`, `fees`, `net`, `cost`, `forecastCost`, `contribution`, `margin` and `breakEven`. [How they are worked out](accounting.md#revenue). `cost`, `contribution` and `margin` are `null` when what was spent is unknown. `unconverted` lists what has no exchange rate, as `{ "unit": "JPY", "amount": "900", "cost": "0", "costAhead": "0" }`: `amount` came in, `cost` was spent, and `costAhead` is still expected.
 

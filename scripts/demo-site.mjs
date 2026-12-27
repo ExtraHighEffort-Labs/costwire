@@ -86,7 +86,10 @@ const swap = (text, from, to) => {
 };
 let page = lower(swap(read('public', 'index.html'), '<link rel="manifest" href="/app.webmanifest">\n', ''));
 page = swap(page, '<title>CostWire</title>', `<meta http-equiv="Content-Security-Policy" content="${POLICY}">\n<meta name="robots" content="noindex">\n<title>CostWire</title>`);
-page = swap(page, 'Kept on this computer.', 'This is the demo, with invented data.');
+// The app's marketing description can change independently of the demo.
+const description = page.match(/<meta name="description" content="[^"]*">/)?.[0];
+if (!description) throw new Error('The CostWire page needs a description.');
+page = swap(page, description, '<meta name="description" content="Try CostWire with invented projects, costs and sales. Changes stay in this tab.">');
 page = swap(page, '<div id="app"></div>', '<div id="app"></div>\n<p id="starting" class="no-script" role="status">Starting CostWire in this tab…</p>');
 page = page.replace(/<noscript>.*<\/noscript>/, '<noscript><p class="no-script">The demo needs JavaScript, which is switched off in this browser.</p></noscript>');
 

@@ -68,13 +68,13 @@ export async function tidy(app, memory = {}) {
 }
 
 /** Look at the clock every half minute. The first look waits, so the dashboard opens at once. */
-export function schedule(app, { first = TICK_MS, every = TICK_MS, log = () => {} } = {}) {
+export function schedule(app, { first = TICK_MS, every = TICK_MS, log = () => {}, companion = null } = {}) {
   const memory = { offline: 0 };
   let stopped = false;
   let timer = setTimeout(look, first);
   timer.unref();
   async function look() {
-    for (const step of [tick, copy, tidy]) {
+    for (const step of [tick, copy, tidy, () => companion?.update()]) {
       try {
         if (!stopped) await step(app, memory);
       } catch (err) {

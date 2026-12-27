@@ -71,7 +71,12 @@ test('a copy that is only to be looked at offers nothing to change', async (t) =
     await page.open(at);
     for (const name of page.all('button').map(nameOf)) if (words.test(name)) offers.add(name);
   }
-  assert.deepEqual([...offers], ['Save or print']);
+  assert.deepEqual([...offers].sort(), ['Pause flow', 'Save or print']);
+  // Pausing the diagram is a browser preference. It must never pause a cost.
+  await page.open('/');
+  await page.click('button', 'Pause flow');
+  assert.ok(page.has('button', 'Animate flow'));
+  assert.ok(page.asked.every((request) => request.startsWith('GET ')));
 });
 
 test('everything the page asks for is there', () => {

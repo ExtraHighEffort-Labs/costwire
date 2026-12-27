@@ -6,11 +6,22 @@ import { fileProblem } from '../../src/app/errors.mjs';
 import { VERSION } from '../../src/app/version.mjs';
 import { costwire, folder } from '../helpers/cli.mjs';
 
+test('scenario JSON works with no data folder and retains fractions of a cent', async (t) => {
+  const dir = folder(t, 'finance');
+  const input = path.join(dir, 'scenario.json');
+  writeFileSync(input, JSON.stringify({ currency: 'USD', provider: 'Orbit', model: 'Small',
+    tiers: [{ name: 'Plan', price: '1', customers: 1, usage: 3 }], rate: '0.000000001', fee: '0',
+    hosting: '0', overhead: '0', upgrade: '0', free: 0, freeUsage: 0, limit: 5, growth: '0', churn: '0', target: '0', perPayment: '0' }));
+  const result = await costwire(['finance', 'simulate', '--input', input], { dir });
+  assert.equal(result.code, 0, result.err);
+  assert.equal(JSON.parse(result.out).annual.profit, '11.999999964');
+});
+
 test('help lists every command, and each command its options', async () => {
   const { code, out } = await costwire(['help']);
   assert.equal(code, 0);
   const names = [...out.matchAll(/^ {2}(\w+) {2,}\S/gm)].map((m) => m[1]);
-  assert.deepEqual(names, ['start', 'stop', 'demo', 'autostart', 'report', 'why', 'accounts', 'sources', 'sync', 'import', 'backup', 'restore', 'doctor']);
+  assert.deepEqual(names, ['start', 'stop', 'demo', 'autostart', 'report', 'finance', 'mcp', 'why', 'accounts', 'sources', 'sync', 'import', 'backup', 'restore', 'doctor']);
   assert.deepEqual([(await costwire(['--help'])).out, (await costwire(['-h'])).out], [out, out]);
   for (const name of names) {
     const about = await costwire(['help', name]);

@@ -8,6 +8,7 @@ New here? Read [Getting started](getting-started.md). It takes about 15 minutes 
 |---|---|
 | [Getting started](getting-started.md) | Start CostWire, connect the first account and see what an app costs |
 | [Using CostWire](using-costwire.md) | Find your way around: what every page shows and how to do the usual things |
+| [Financial tools](financial-tools.md) | Price subscriptions, review savings, allocate costs, check invoices and enable desktop or agent access |
 | [Projects](projects.md) | Decide which app a cost belongs to |
 | [Providers](providers.md) | See what each of the 25 services reports, and make its key |
 | [Importing a file](importing.md) | Add a bill from any other service |

@@ -14,6 +14,7 @@ import { openFiles } from './files.mjs';
 import { checkToken, frameSites, openGuard } from './guard.mjs';
 import { announce } from './running.mjs';
 import { schedule } from './schedule.mjs';
+import { desktop } from './native.mjs';
 import { CONTAINER, createHandler, listen } from './server.mjs';
 import { tailnet } from './tailscale.mjs';
 
@@ -89,8 +90,9 @@ export async function serve({ env = loadEnv(), port, demo = false, moment, demoB
     await box?.close();
     throw err;
   }
-  const timer = app && schedule(app, { log: report });
   const url = `http://${bound.host}:${bound.port}`;
+  const companion = app && !contained && !readOnly ? desktop(app, url, report) : null;
+  const timer = app && schedule(app, { log: report, companion });
   if (app?.dataDir && !readOnly) note = announce(app.dataDir, { port: bound.port, host: bound.host, version: VERSION });
   say(`CostWire dashboard: ${url}`);
   for (const line of app ? [...startupNotes(app), ...openNotes(app)] : []) say(line);
@@ -102,6 +104,7 @@ export async function serve({ env = loadEnv(), port, demo = false, moment, demoB
     close() {
       closing ??= (async () => {
         timer?.stop();
+        companion?.close();
         await bound.close();
         await app?.close();
         await box?.close();

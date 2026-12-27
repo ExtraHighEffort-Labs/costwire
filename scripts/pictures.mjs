@@ -12,6 +12,7 @@ const OUT = path.resolve(process.env.OUT ?? path.join(ROOT, 'docs', 'images'));
 const both = (name, rest) => ['light', 'dark'].map((theme) => ({ name: `${name}-${theme}`, theme, ...rest }));
 const PICTURES = [
   ...both('overview', { path: () => '/' }),
+  ...both('simulate', { path: () => '/simulate' }),
   ...both('project', { path: ({ project }) => `/projects/${project('Inkwren')}` }),
   ...both('spend', { path: () => '/spend?from=2026-12-15&to=2026-12-15' }),
   ...both('connect', { path: () => '/accounts/connect' }),

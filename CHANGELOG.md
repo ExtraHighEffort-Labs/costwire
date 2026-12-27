@@ -2,6 +2,18 @@
 
 What is different in each version of CostWire. Before 1.0, a new version may change how things work. When it does, this page says so.
 
+## 0.1.12 (December 27, 2026)
+
+**Try a new subscription price before you charge it.** The redesigned CostWire dashboard brings sales, costs and contribution together for each project.
+
+- Follow the money from sales to fees and expenses. Choose a layout, switch projects and pause animation in Money flow.
+- Open [Simulator](docs/financial-tools.md#scenarios) and preview a price change for one tier. Compare the first month, year one and break-even with saved scenarios. Applying a preview changes only the model.
+- Review possible savings, allocate monthly costs to customers and compare scheduled payments with accrued expenses. Generate reports for closed periods and opt in to local desktop alerts.
+- Compare statements from CSV, JSON or reviewed PDF text. Give a local MCP client read-only access to selected projects and tools.
+- Projects with expenses and no recorded revenue now show their costs while sales and contribution remain unknown. A fully refunded sale still counts as zero sales.
+
+**Upgrading from 0.1.110?** This is the next release. Choose **v0.1.12** explicitly because numerical version sorting places it below 0.1.110. The database format is unchanged. [Make a backup](docs/backup.md) before switching versions.
+
 ## 0.1.110 (December 24, 2026)
 
 **Find out why your bill changed.** This release includes all changes since the last public version, 0.1.107.

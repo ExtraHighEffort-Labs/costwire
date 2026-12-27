@@ -125,6 +125,18 @@ CostWire does not start by itself. "costwire autostart on" changes that.
 - A CostWire that starts by itself does not know keys that you only set in a terminal. Put them in the [`.env` file](configuration.md#the-environment) in the data folder, or connect the accounts in the dashboard.
 - Run `costwire autostart on` again after you move CostWire to another folder. `costwire doctor` tells you when that is needed.
 
+## finance
+
+`costwire finance planning --demo` prints planning data with decimal amounts. `costwire finance simulate --input scenario.json` works before your first connection. See [Financial tools](financial-tools.md).
+
+`costwire finance calendar --month 2026-12 --demo` lists due dates and cash windows. `costwire finance brief --cycle quarter --demo` returns the last closed quarter. The other cycles are `week`, `month` and `year`.
+
+`costwire finance invoices` shows comparison history. `costwire finance reconcile --input invoice.json` checks the same statement as the [API](api.md) without saving. Include `account`, `name`, `from`, `to`, `currency`, `total` and `text` containing the CSV or JSON lines.
+
+## mcp
+
+`costwire mcp --data FOLDER --permissions FILE` serves [project-scoped read-only tools](financial-tools.md#authorized-coding-agents) over standard input and output. Both parameters are required.
+
 ## report
 
 Without a name, `costwire report` shows where things stand: what you spent, what is left on each account, the cost of each project, and alerts.
@@ -424,7 +436,7 @@ costwire doctor
 ```
 
 ```text
-ok       CostWire          0.1.110 on Node 24.16.0, win32 10.0.26300 (x64)
+ok       CostWire          0.1.12 on Node 24.16.0, win32 10.0.26300 (x64)
 ok       Settings files    none
 ok       Dashboard         not running
 ok       Keys are kept in  Windows data protection (encrypted)
@@ -460,5 +472,5 @@ To see which version you have:
 
 ```text
 $ costwire version
-0.1.110
+0.1.12
 ```

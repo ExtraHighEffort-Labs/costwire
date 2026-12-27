@@ -112,9 +112,11 @@ Amounts are 64-bit integers, which is more than a JavaScript number can hold. Co
 
 The server listens on `127.0.0.1` and `::1`, so only your own computer reaches it. In a container it listens on every address the container has, and needs an access token. `src/server/guard.mjs` checks each request first: the host name, where it came from, and its content type. [Who can open the dashboard](privacy.md#who-can-open-the-dashboard) has the reasons. With an access token, `src/server/sessions.mjs` knows which browsers are signed in.
 
+The overview and project dashboard share `src/app/dashboard.mjs`. It reuses the ledger, revenue cells and contribution calculation. Running and individual points carry their own coverage markers. Both sides of the money flow must balance in whole billionths. A loss adds a shortfall on the funding side, leaving sales unchanged. Chart coordinates use floating point only after the amounts are computed. The price explorer recalculates a copy of the selected tier with `previewPrice` and the shared simulation engine. Project and date scope travel in the address. The browser keeps presentation preferences in local storage.
+
 `src/server/api.mjs` is a table of routes. Each names the function of `src/app` that answers it. [The API](api.md) describes them all. Three addresses from version 0.1.0 (`/api/overview`, `/api/data` and `/api/sync`) are frozen, because other programs use them.
 
-The page is written in plain JavaScript modules with [Preact](https://preactjs.com) and [HTM](https://github.com/developit/htm). Both are part of the repository. The page formats money with the same `src/engine` files the server uses. The CSS has five files: `base`, `parts`, `charts`, `pages` and `print`.
+The page is written in plain JavaScript modules with [Preact](https://preactjs.com) and [HTM](https://github.com/developit/htm). Both are part of the repository. The page formats money with the same `src/engine` files the server uses. The CSS layers cover the base, controls, charts, pages, financial tools and print layouts. The scenario editor uses the same pure engine as the CLI. Versioned financial records share SQLite transactions and backups with the existing settings table.
 
 Rules for how the page looks and behaves:
 
@@ -163,4 +165,6 @@ The tests do not check how things look. Before a release, a person goes through 
 
 **In a container there is no start without a token.** A program there has to answer requests from outside the container, so "only this computer" does not protect it.
 
-**No alerts by email.** That would need a server, or a password for one. Alerts stay in the dashboard for now. Messages that you switch on yourself are on the [roadmap](../ROADMAP.md).
+**Local alerts.** The optional desktop helper receives event categories. It receives monthly figures only when a tray or floating overview is enabled. The scheduler also prepares financial reviews when enabled. There is no email transport.
+
+**Agent access.** The stdio entry point opens a separate read-only database connection, skips normal account startup and checks project and tool grants. Its output is limited to financial projections and summaries. The dashboard and CLI share planning, calendar, report and invoice calculations in `src/app`.

@@ -41,6 +41,8 @@ async function here(method, address, body = null) {
   const { route, values } = findRoute(method, pathname);
   try {
     const answer = await route.run({ app: box.app, query: readQuery(searchParams, route.query), body: body && structuredClone(body), ...values });
+    // Only the host platform differs between the native and in-browser demos.
+    if (pathname === '/api/v1/desktop' && answer.platform === process.platform) answer.platform = 'browser';
     return answer instanceof Download ? { status: 200, text: Buffer.from(answer.body).toString('latin1') } : { status: 200, text: toJson(answer ?? { ok: true }) };
   } catch (err) {
     return { status: err.status ?? 500, text: err.message };
@@ -71,6 +73,7 @@ const questions = new Set([
   ...reports.flatMap(({ id }) => [`/reports/${id}?rows=200`, `/reports/${id}?period=last_month&basis=gross`, `/reports/${id}/file?format=json`, `/reports/${id}/file?format=csv`]),
   '/spend/changes', '/spend/changes?from=2026-12-15&to=2026-12-15&against=2026-12-14',
   ...ids.investigated.map((id) => `/alerts/${id}/investigation`),
+  '/dashboard', '/planning', '/calendar', '/invoices', '/desktop', '/brief', '/brief/file?format=csv',
   ...MISTAKES,
 ]);
 const [first, second] = ids.project;
@@ -102,6 +105,7 @@ try {
   context.on('request', (r) => { if (!r.url().startsWith(origin) && !/^(blob|data):/.test(r.url())) outside.push(r.url()); });
   const page = await context.newPage();
   page.on('pageerror', (err) => { wrong += 1; console.log(`The page had an error: ${err.message}`); });
+  page.on('console', (msg) => { if (msg.type() === 'error') console.log(msg.text().slice(0, 250)); });
   const began = performance.now();
   await page.goto(`${origin}${AT}/`);
   await page.waitForSelector('h1');
@@ -136,6 +140,16 @@ try {
   let count = await compare(reads, (status, address) => (MISTAKES.has(address) ? status >= 400 && status < 500 : status === 200));
   count += await compare(CHANGES, (status, address) => status === (REFUSED.has(address) ? 403 : 200));
   count += await compare(reads); // everything again, now that things have changed
+  // Open the same example the public quick start describes, then discard it.
+  await page.goto(origin + AT + '/simulate/');
+  await page.getByRole('button', { name: 'First month', exact: true }).click();
+  const total = page.locator('.impact-income .wire-total');
+  const original = await total.textContent();
+  await page.getByRole('slider', { name: 'Preview price change' }).fill('25');
+  await page.locator('.impact-income p').filter({ hasText: '349.56' }).waitFor();
+  await page.getByRole('button', { name: 'Discard preview' }).click();
+  await page.waitForFunction((value) => document.querySelector('.impact-income .wire-total')?.textContent === value, original);
+  console.log('Price preview and discard matched the example.');
   console.log(`${count} answers compared, ${wrong} different. Asked of other computers: ${outside.length ? outside.join(', ') : 'nothing'}.`);
 } finally {
   await browser.close();

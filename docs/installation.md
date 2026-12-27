@@ -34,16 +34,16 @@ Install only from the GitHub release or the source repository. There is no offic
 
 This is a folder that holds CostWire and the copy of Node.js it runs on. Nothing is installed. To remove it, you delete the folder.
 
-Get the file for your system from the [latest release](https://github.com/ExtraHighEffort-Labs/costwire/releases/latest), under **Assets**:
+Get the file for your system from the [0.1.12 release](https://github.com/ExtraHighEffort-Labs/costwire/releases/tag/v0.1.12), under **Assets**:
 
 | Your computer | File |
 |---|---|
-| Windows, most computers | `costwire-0.1.110-windows-x64.zip` |
-| Windows on ARM | `costwire-0.1.110-windows-arm64.zip` |
-| Mac with Apple silicon (M1 or newer) | `costwire-0.1.110-macos-arm64.tar.gz` |
-| Mac with Intel | `costwire-0.1.110-macos-x64.tar.gz` |
-| Linux, most computers | `costwire-0.1.110-linux-x64.tar.gz` |
-| Linux on ARM | `costwire-0.1.110-linux-arm64.tar.gz` |
+| Windows, most computers | `costwire-0.1.12-windows-x64.zip` |
+| Windows on ARM | `costwire-0.1.12-windows-arm64.zip` |
+| Mac with Apple silicon (M1 or newer) | `costwire-0.1.12-macos-arm64.tar.gz` |
+| Mac with Intel | `costwire-0.1.12-macos-x64.tar.gz` |
+| Linux, most computers | `costwire-0.1.12-linux-x64.tar.gz` |
+| Linux on ARM | `costwire-0.1.12-linux-arm64.tar.gz` |
 
 CostWire itself is not signed, so your system may warn you when you start it. You can [check the file](#check-the-download) first.
 
@@ -51,7 +51,7 @@ CostWire itself is not signed, so your system may warn you when you start it. Yo
 
 1. Right-click the downloaded `.zip` file and choose **Extract All**.
 2. Open the new folder, then the folder `CostWire` in it.
-3. Double-click `CostWire.cmd`. If you see **Windows protected your PC**, click **More info**, then **Run anyway**. If you see a question about opening the file, click **Run**.
+3. Double-click `CostWire.cmd`. The Windows package is unsigned. [Check the download](#check-the-download) before opening it.
 
 A black window opens, and the dashboard opens in a window of its own. That needs Chrome, Edge or Brave. Without one of them, it opens in your browser.
 
@@ -71,7 +71,7 @@ Unpack the file in the terminal, not with a double-click. macOS may refuse to st
 3. Unpack the file. On a Mac with Intel, write `x64` in place of `arm64`:
 
    ```sh
-   tar -xf costwire-0.1.110-macos-arm64.tar.gz
+   tar -xf costwire-0.1.12-macos-arm64.tar.gz
    ```
 
 4. Start CostWire:
@@ -97,7 +97,7 @@ You need a system with glibc, such as Debian, Ubuntu, Fedora or Arch. On Alpine,
 2. Unpack the file. On an ARM computer, write `arm64` in place of `x64`:
 
    ```sh
-   tar -xf costwire-0.1.110-linux-x64.tar.gz
+   tar -xf costwire-0.1.12-linux-x64.tar.gz
    ```
 
 3. Start CostWire:
@@ -114,28 +114,28 @@ Each release has a file called `SHA256SUMS`. It lists a checksum for every file:
 
 | System | Type this in the folder with the download |
 |---|---|
-| Windows, in PowerShell | `Get-FileHash costwire-0.1.110-windows-x64.zip` |
-| macOS | `shasum -a 256 costwire-0.1.110-macos-arm64.tar.gz` |
-| Linux | `sha256sum costwire-0.1.110-linux-x64.tar.gz` |
+| Windows, in PowerShell | `Get-FileHash costwire-0.1.12-windows-x64.zip` |
+| macOS | `shasum -a 256 costwire-0.1.12-macos-arm64.tar.gz` |
+| Linux | `sha256sum costwire-0.1.12-linux-x64.tar.gz` |
 
 PowerShell writes the letters as capitals. That makes no difference.
 
 You can also use the GitHub CLI to verify that the release workflow built the file. Replace the filename with your download.
 
 ```sh
-gh attestation verify costwire-0.1.110-windows-x64.zip --repo ExtraHighEffort-Labs/costwire
+gh attestation verify costwire-0.1.12-windows-x64.zip --repo ExtraHighEffort-Labs/costwire
 ```
 
 ## With npm
 
 You need [Node.js](https://nodejs.org) 22.16 or newer. Type `node --version` to see which one you have.
 
-1. Download `costwire-0.1.110.tgz` from the [latest release](https://github.com/ExtraHighEffort-Labs/costwire/releases/latest). Do not unpack it.
+1. Download `costwire-0.1.12.tgz` from the [0.1.12 release](https://github.com/ExtraHighEffort-Labs/costwire/releases/tag/v0.1.12). Do not unpack it.
 2. Open a terminal in the folder with the download. On Windows 11, right-click an empty place in the folder and choose **Open in Terminal**.
 3. Install the file:
 
    ```sh
-   npm install --global ./costwire-0.1.110.tgz
+   npm install --global ./costwire-0.1.12.tgz
    ```
 
    npm answers `added 1 package`. CostWire needs no other packages.
@@ -284,7 +284,7 @@ CostWire keeps keys in the keyring of your desktop. It needs the program `secret
 
 ## Update
 
-**Upgrading to 0.1.110?** On first start, CostWire backs up the database and converts it to the new format. Keep the backup. If you [go back to an older version](#go-back-to-an-older-version), you need the pre-update backup. Changes made after the backup will be missing from that copy.
+**Choose v0.1.12 explicitly.** It follows 0.1.110 even though version sorters rank it lower. These two releases use the same database format. [Back up your data](backup.md) before changing versions. If you skipped 0.1.110 and still have an older database format, keep the automatic backup made before conversion. Earlier versions need that backup to open your data.
 
 The data folder is separate from the program, except for some [installations of version 0.1.0](#move-the-data-out-of-the-programs-folder). Run `costwire doctor` and move any data still inside the program folder before replacing it.
 
@@ -293,7 +293,7 @@ The data folder is separate from the program, except for some [installations of 
 
    | You use | Do this |
    |---|---|
-   | The download | [Download the new file](https://github.com/ExtraHighEffort-Labs/costwire/releases/latest), delete the old folder and unpack the new one in its place |
+   | The download | [Download the new file](https://github.com/ExtraHighEffort-Labs/costwire/releases/tag/v0.1.12), unpack it in a new folder and keep the old one until you verify your data |
    | npm | Download the new `.tgz` file and install it as [above](#with-npm) |
    | The source code | Run `git pull` |
    | Docker | Run `git pull`, then `docker compose up --detach --build` |
