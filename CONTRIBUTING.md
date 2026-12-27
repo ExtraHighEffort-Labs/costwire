@@ -80,7 +80,7 @@ Keep it small and about one thing. For anything larger, open an issue first, so 
 4. Run `npm test`. It has to pass on Windows, macOS and Linux, with Node 22.16, 24 and 26. GitHub checks that for you.
 5. Open a pull request to the branch you started from. If that was `prod`, we move it to the next version before it is merged.
 
-When a version is released, `prod` moves on to the end of its release branch, and that commit gets the tag, such as `v0.1.110`.
+When a version is released, `prod` moves on to the end of its release branch, and that commit gets the tag, such as `v0.1.12`.
 
 You may use any tool to write the change, AI included. You are the one who sends it, so run it, read it and be able to explain it.
 

@@ -1,7 +1,7 @@
 {
   "name": "CostWire",
   "short_name": "CostWire",
-  "description": "What your AI and cloud services cost, per project. Kept on this computer.",
+  "description": "Know what your software costs. Discover what it could earn.",
   "id": "/",
   "start_url": "/",
   "scope": "/",

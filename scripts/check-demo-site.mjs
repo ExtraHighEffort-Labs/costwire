@@ -4,7 +4,7 @@
 //   npm install --no-save playwright-core && npx playwright-core install chromium-headless-shell
 //   node scripts/check-demo-site.mjs FOLDER [--at /costwire/demo]
 import { createServer } from 'node:http';
-import { readFileSync, statSync } from 'node:fs';
+import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { toJson } from '../src/app/json.mjs';
@@ -41,6 +41,8 @@ async function here(method, address, body = null) {
   const { route, values } = findRoute(method, pathname);
   try {
     const answer = await route.run({ app: box.app, query: readQuery(searchParams, route.query), body: body && structuredClone(body), ...values });
+    // Only the host platform differs between the native and in-browser demos.
+    if (pathname === '/api/v1/desktop' && answer.platform === process.platform) answer.platform = 'browser';
     return answer instanceof Download ? { status: 200, text: Buffer.from(answer.body).toString('latin1') } : { status: 200, text: toJson(answer ?? { ok: true }) };
   } catch (err) {
     return { status: err.status ?? 500, text: err.message };
@@ -71,6 +73,7 @@ const questions = new Set([
   ...reports.flatMap(({ id }) => [`/reports/${id}?rows=200`, `/reports/${id}?period=last_month&basis=gross`, `/reports/${id}/file?format=json`, `/reports/${id}/file?format=csv`]),
   '/spend/changes', '/spend/changes?from=2026-12-15&to=2026-12-15&against=2026-12-14',
   ...ids.investigated.map((id) => `/alerts/${id}/investigation`),
+  '/dashboard', '/planning', '/calendar', '/invoices', '/desktop', '/brief', '/brief/file?format=csv',
   ...MISTAKES,
 ]);
 const [first, second] = ids.project;
@@ -102,6 +105,7 @@ try {
   context.on('request', (r) => { if (!r.url().startsWith(origin) && !/^(blob|data):/.test(r.url())) outside.push(r.url()); });
   const page = await context.newPage();
   page.on('pageerror', (err) => { wrong += 1; console.log(`The page had an error: ${err.message}`); });
+  page.on('console', (msg) => { if (msg.type() === 'error') console.log(msg.text().slice(0, 250)); });
   const began = performance.now();
   await page.goto(`${origin}${AT}/`);
   await page.waitForSelector('h1');
@@ -136,6 +140,47 @@ try {
   let count = await compare(reads, (status, address) => (MISTAKES.has(address) ? status >= 400 && status < 500 : status === 200));
   count += await compare(CHANGES, (status, address) => status === (REFUSED.has(address) ? 403 : 200));
   count += await compare(reads); // everything again, now that things have changed
+  // Open the same example the public quick start describes, then discard it.
+  await page.goto(origin + AT + '/simulate/');
+  await page.getByRole('button', { name: 'First month', exact: true }).click();
+  const total = page.locator('.impact-income .wire-total');
+  const original = await total.textContent();
+  await page.getByRole('slider', { name: 'Preview price change' }).fill('25');
+  await page.locator('.impact-income p').filter({ hasText: '349.56' }).waitFor();
+  await page.getByRole('button', { name: 'Discard preview' }).click();
+  await page.waitForFunction((value) => document.querySelector('.impact-income .wire-total')?.textContent === value, original);
+  console.log('Price preview and discard matched the example.');
+  // Use only the built-in fictional workspace for the public release pictures.
+  if (process.env.DEMO_PICTURES) {
+    const output = process.env.DEMO_PICTURES;
+    mkdirSync(output, { recursive: true });
+    for (const [name, width, height, scale] of [['demo', 1002, 600, 2], ['demo-small', 390, 580, 2], ['overview', 1280, 850, 1], ['month', 1504, 786, 1]]) {
+      for (const theme of name === 'month' ? ['light'] : ['light', 'dark']) {
+        const shot = await browser.newPage({
+          viewport: { width, height }, deviceScaleFactor: scale, colorScheme: theme,
+          reducedMotion: 'reduce', timezoneId: 'UTC', locale: 'en-US',
+        });
+        try {
+          await shot.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+          await shot.addInitScript(value => localStorage.setItem('costwire:theme', value), theme);
+          await shot.goto(origin + AT + '/');
+          await shot.locator('.insight-stack').waitFor();
+          await shot.evaluate(() => document.fonts.ready);
+          await shot.waitForLoadState('networkidle');
+          if (name === 'overview') {
+            await shot.screenshot({ path: path.join(output, name + '-' + theme + '.png'), animations: 'disabled' });
+          } else {
+            const session = await shot.context().newCDPSession(shot);
+            const { data } = await session.send('Page.captureScreenshot', { format: 'webp', quality: 94 });
+            const file = name + (theme === 'dark' ? '-dark' : '') + '.webp';
+            writeFileSync(path.join(output, file), Buffer.from(data, 'base64'));
+          }
+        } finally {
+          await shot.close();
+        }
+      }
+    }
+  }
   console.log(`${count} answers compared, ${wrong} different. Asked of other computers: ${outside.length ? outside.join(', ') : 'nothing'}.`);
 } finally {
   await browser.close();

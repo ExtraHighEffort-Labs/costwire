@@ -19,8 +19,8 @@ What you get:
 
 ## What CostWire does not do
 
-- **It does not notify you.** Alerts are only in the dashboard.
-- **It does not see single requests**, prompts or customers.
+- **It does not send remote alerts.** Local desktop notifications are optional.
+- **It does not intercept requests or prompts.** Customer economics use monthly allocations you enter or import.
 - **It has no users and roles.** Everyone who can open the dashboard sees the same.
 - **It does not replace your invoices.** It explains them.
 
@@ -40,7 +40,7 @@ What you get:
 **[CostGoat](https://costgoat.com)** is a desktop app that also keeps your keys and figures on your computer. Compared with CostWire:
 
 - It reads more than 115 services. CostWire reads [25 providers](providers.md), and [files](importing.md) from others.
-- It can notify you on the desktop, by email or through a webhook. CostWire cannot.
+- It can notify you on the desktop, by email or through a webhook. CostWire offers local desktop alerts.
 - It is not open source. It costs $9 a month, billed yearly, or $199 once.
 
 **[LLMeter](https://github.com/amedinat/LLMeter)** is open source and reads the bills of AI providers. Compared with CostWire:

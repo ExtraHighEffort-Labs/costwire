@@ -16,7 +16,7 @@ const folder = mkdtempSync(path.join(tmpdir(), 'costwire-gif-'));
 const pictures = [];
 
 async function visit({ address }, browser) {
-  const page = await openPage(browser, { address, scale: 1.5, ...SIZE }, { bypassCSP: true });
+  const page = await openPage(browser, { address, mode: 'costs', scale: 1.5, ...SIZE }, { bypassCSP: true });
   const calm = async () => { await page.waitForLoadState('networkidle'); await page.waitForTimeout(250); };
   const place = async (where) => page.locator(where).first().boundingBox();
   const row = (text) => `.page tbody tr:has-text("${text}")`;

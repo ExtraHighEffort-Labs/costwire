@@ -9,7 +9,12 @@ In short: CostWire runs on your computer and keeps everything there. It has no a
 - [What CostWire keeps](#what-costwire-keeps)
 - [Who can open the dashboard](#who-can-open-the-dashboard)
 - [Backups, exports and logs](#backups-exports-and-logs)
+- [Planning, invoices and authorized clients](#planning-invoices-and-authorized-clients)
 - [What CostWire cannot protect you from](#what-costwire-cannot-protect-you-from)
+
+## Planning, invoices and authorized clients
+
+Saved scenarios, customer aliases, evidence, calendar entries, reports and invoice comparisons are included in backups and are readable to dashboard users. Use aliases. Removing a provider does not erase independent snapshots. Hide names or amounts before sharing exports. Desktop notification messages contain categories only. The optional tray and floating window can display figures to people near your screen. [MCP](financial-tools.md#authorized-coding-agents) is a separate, explicitly granted channel. The client decides where its answers go.
 
 ## What leaves your computer
 

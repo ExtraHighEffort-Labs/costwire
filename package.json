@@ -1,7 +1,7 @@
 {
   "name": "costwire",
-  "version": "0.1.110",
-  "description": "See what AI and cloud services cost you, per project, on your own computer",
+  "version": "0.1.12",
+  "description": "Know what your software costs. Discover what it could earn.",
   "keywords": [
     "costs",
     "spend",

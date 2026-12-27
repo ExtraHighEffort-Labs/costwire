@@ -1,0 +1,44 @@
+name: Browser demo
+
+on:
+  push:
+    branches: ["publish/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  demo:
+    name: Compare the browser demo with the local app
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - name: Export the sample workspace
+        run: node scripts/demo-site.mjs "$RUNNER_TEMP/demo"
+      - name: Check the demo and the price preview in Chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/qa" --ignore-scripts --no-audit --no-fund --no-save playwright-core@1.64.1
+          export PLAYWRIGHT="$RUNNER_TEMP/qa/node_modules/playwright-core/index.mjs"
+          export CHROME="$(command -v google-chrome)"
+          export DEMO_PICTURES="$RUNNER_TEMP/pictures"
+          node scripts/check-demo-site.mjs "$RUNNER_TEMP/demo"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: costwire-pictures
+          path: ${{ runner.temp }}/pictures
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: costwire-browser-demo
+          path: ${{ runner.temp }}/demo
+          if-no-files-found: error
+          retention-days: 7

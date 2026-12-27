@@ -36,8 +36,14 @@ export async function withDemo(use) {
 }
 
 /** A page as in a picture: light or dark, nothing moving, nothing highlighted. */
-export async function openPage(browser, { address, path: where = '/', theme = 'light', scale = 2, ...size }, more = {}) {
+export async function openPage(browser, { address, path: where = '/', theme = 'light', mode = 'auto', scale = 2, ...size }, more = {}) {
   const context = await browser.newContext({ viewport: size, deviceScaleFactor: scale, colorScheme: theme, reducedMotion: 'reduce', locale: 'en-US', timezoneId: 'UTC', ...more });
+  await context.addInitScript(({ theme, mode }) => {
+    if (location.protocol === 'http:') {
+      localStorage.setItem('costwire:theme', theme);
+      localStorage.setItem('costwire:workspace-mode', JSON.stringify(mode));
+    }
+  }, { theme, mode });
   const page = await context.newPage();
   page.on('pageerror', (err) => { throw err; });
   await page.goto(address + where, { waitUntil: 'networkidle' });

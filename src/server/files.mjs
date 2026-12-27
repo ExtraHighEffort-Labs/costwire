@@ -18,7 +18,7 @@ const TYPES = {
 const SMALL = 1024;
 
 // Amounts, dates and files are read by one piece of code, whether a program or a browser does it.
-const SHARED = ['money.mjs', 'units.mjs', 'days.mjs', 'text.mjs'].map((name) => [`/engine/${name}`, fileURLToPath(new URL(`../engine/${name}`, import.meta.url))]);
+const SHARED = ['money.mjs', 'units.mjs', 'days.mjs', 'text.mjs', 'simulation.mjs'].map((name) => [`/engine/${name}`, fileURLToPath(new URL(`../engine/${name}`, import.meta.url))]);
 
 /**
  * @param {string} root  the folder of the page

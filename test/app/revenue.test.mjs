@@ -16,6 +16,31 @@ const setup = async () => {
   return app;
 };
 
+test('costs alone never become a loss while revenue tracking is unavailable', async (t) => {
+  const app = await setup();
+  t.after(() => app.close());
+  const harbor = uidOf(app, 'Harbor');
+  for (const [params, cost] of [[{}, '24'], [{ project: harbor }, '18']]) {
+    const result = plainly(contribution(app, params));
+    assert.equal(result.enabled, false);
+    assert.equal(result.units[0].cost, cost);
+    for (const u of [...result.units, ...result.projects.flatMap((p) => p.units)]) {
+      for (const key of ['income', 'refunds', 'discounts', 'passedOn', 'fees', 'scheduled', 'sales', 'net', 'contribution', 'margin', 'breakEven']) {
+        assert.equal(u[key], null, key);
+      }
+    }
+    const { points } = plainly(contributionByMonth(app, params))[0];
+    assert.equal(points.at(-1).cost, cost);
+    assert.ok(points.every((p) => p.net === null && p.netAhead === null));
+  }
+  // Known sales of $9 with a $9 refund have a real zero balance.
+  const add = (type) => createRevenue(app, { name: type, type, currency: 'USD', amount: '9', project: harbor, day: '2026-12-03' });
+  add('income');
+  add('refund');
+  const known = plainly(contribution(app, { project: harbor })).units[0];
+  assert.deepEqual([known.sales, known.net, known.contribution], ['0', '0', '-18']);
+});
+
 test('what is left after refunds, discounts, fees and tracked costs', async () => {
   const app = await setup();
   const harbor = uidOf(app, 'Harbor');

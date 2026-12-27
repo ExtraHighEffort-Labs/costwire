@@ -2,9 +2,19 @@
 
 This page tells you what is planned for CostWire, roughly in this order, and what is not. There are no dates. The [changelog](CHANGELOG.md) lists what is done.
 
-## Now: the main features
+## In CostWire 0.1.12
 
-These come first, in this order. The first one is done and comes with the next version.
+[Financial tools](docs/financial-tools.md) describes the current implementation. The [audit and phased plan](docs/financial-plan.md) lists the accounting boundaries and checks.
+
+1. **Profitability** — model a year of subscriptions, calculate break-even, compare scenarios, allocate customer costs and review potential savings. Next, extend quantity coverage and validate more workloads.
+2. **Visibility** — separate payment dates from accruals, prepare period reports and add optional desktop alerts.
+3. **Accuracy and agents** — reconcile invoices locally and give authorized tools a read-only project view.
+
+The redesigned [workspace](docs/using-costwire.md#overview) brings these tools together. Follow sales through costs and fees in Money flow, then open [Price explorer](docs/financial-tools.md#scenarios) to compare a proposed price with the current model.
+
+## Product direction
+
+These describe the full goals. Some have partial implementations in this release.
 
 1. **Find out why spending went up.** For an unusual day or a higher level, CostWire says which project, account, key and model it came from, when it began, whether it goes on, what it would come to in a month, and how sure all of that is. It is arithmetic, not a guess.
    - *Done:* [the alert shows all of this](docs/using-costwire.md#see-what-went-up), [any two periods can be compared](docs/using-costwire.md#compare-two-periods), and [the command line](docs/commands.md#why) has both. It also tells more use from a higher price, for the providers that say how much was used.

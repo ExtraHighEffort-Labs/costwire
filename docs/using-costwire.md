@@ -1,6 +1,6 @@
 # Using CostWire
 
-This page explains every page of CostWire in the order of the menu, and how to do the usual tasks. If you have not connected anything yet, begin with [Getting started](getting-started.md).
+This page explains the usual tasks in CostWire. If you have not connected anything yet, begin with [Getting started](getting-started.md).
 
 | I want to… | Go to |
 |---|---|
@@ -15,6 +15,12 @@ This page explains every page of CostWire in the order of the menu, and how to d
 | Count a server, a domain or a subscription | [Fixed costs](#fixed-costs) |
 | See whether an app earns what it costs | [Revenue](#revenue) |
 | Be warned before I spend too much | [Budgets](#budgets) and [Alerts](#alerts) |
+| Price a subscription, test usage limits or find break-even | [Simulator](financial-tools.md#scenarios) |
+| See how much a customer costs or compare alternatives | [Customers and Savings Center](financial-tools.md#savings-center-and-customers) |
+| Plan for renewals and expected receipts | [Calendar](financial-tools.md#calendar) |
+| Compare a provider invoice with recorded charges | [Invoices](financial-tools.md#invoices) |
+| Check the last quarter or download a private PDF | [Financial review](financial-tools.md#financial-review) |
+| Choose desktop warnings and scheduled reports | [Desktop & alerts](financial-tools.md#desktop) |
 | Print the costs, or open them in a spreadsheet | [Reports](#reports) |
 | See everything in one currency | [Settings](#show-everything-in-one-currency) |
 | Make a backup | [Settings](#make-a-backup) |
@@ -64,24 +70,30 @@ A day is a day in UTC, because most providers bill that way. It can begin at ano
 
 ### Finding your way
 
-- **Go to…** at the top of the menu, or Ctrl+K (⌘K on a Mac), finds any page, project or account by name.
-- On **Spend**, **Projects**, **Revenue**, **Reports** and the page of one project or account, the button **This month** changes the days. The arrows next to it go one month back or forward. The **Overview** always shows the current month.
+- **Search** at the top of the menu, or Ctrl+K (⌘K on a Mac), finds any page, project or account by name. On a phone, tap the magnifying glass.
+- On **Overview**, **Spend**, **Projects**, **Revenue**, **Reports** and the page of one project or account, the button **This month** changes the days. The arrows next to it go one month back or forward.
+- The demo starts in dark mode. Use the sun or moon in the demo banner to change it. A regular installation follows your system until you choose a theme in **Settings → Appearance**.
 - Click a row in a table to see what is behind it.
 - The small table button next to a chart shows the same numbers as a table.
 - The bottom of the menu says when your accounts were read. The round arrows next to it read them all now.
 
 ## Overview
 
-The **Overview** answers three questions: what did this month cost so far, what will it come to, and does anything need a look?
+The **Overview** shows what each project costs and earns, where money is going and what needs attention. Use **Automatic** for a financial summary when revenue is available. Choose **Developer** to lead with expenses, **Founder** for the pricing and margin view or **Portfolio** to put the project ranking first. The display choice and collapsed navigation groups stay in this browser.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/overview-dark.png">
-  <img src="images/overview-light.png" alt="The Overview: the cost of this month, the forecast, a chart of the month, the cost of each project and service, and a list of what needs a look.">
-</picture>
+Use the project selector above Search to open a project. Pick **All projects** to return to the whole business. Project links carry your selected scope and period through Spend, Revenue and Reports. Monthly tools take the month of a date range's end, or this month where a shorter preset has no explicit end. Global pages identify themselves as workspace-wide when you arrive from a project.
+
+The currency selector chooses a series. It never adds currencies. Choose a reporting currency in Settings to convert charges with your configured rates. Revenue is sales after refunds, discounts and pass-through amounts. Contribution deducts processing fees and tracked expenses. Incomplete figures describe the portion on record. A missing input stays unknown. Percent changes use comparable completed days and are omitted when coverage is incomplete.
+
+**Money flow** follows sales from projects to expenses, payment fees and the contribution left over. A shortfall shows how much more you needed to cover the bills. Hover or focus a label for its share, then open it to explore the figures. Choose **Figures** for a compact summary. You can pause the animation. It stays off when your system requests reduced motion. If the amounts cannot be balanced, CostWire shows the summary alone.
+
+Choose cumulative or daily figures in **Revenue & costs**. Longer histories group by month. Use the legend to isolate a series, the arrow keys on the chart to inspect dates or the table button to read exact amounts. The service ring shows the share of positive recorded costs. Credits can make its denominator different from total expenses.
+
+For the current month, scroll down to the spending details.
 
 | Part | What it shows |
 |---|---|
-| The large number | This month so far, after credits |
+| Monthly spending | This month so far, after credits |
 | **Expected by** | The forecast for the whole month |
 | **Month so far** | The line grows day by day. The dotted part is the forecast, the thin gray line is last month, the dashed line is your budget for everything |
 | **Projects** and **Services** | What costs most. Click a row to open it |
@@ -167,12 +179,9 @@ A project is one of your apps, a client, or anything else you want a separate to
 
 **Unassigned** at the end of the list is what belongs to no project yet.
 
-Click a project to see its own page: the total, a chart, **What it uses**, its budget, its fixed costs and what belongs to it.
+Click a project for its **Summary**. If revenue is recorded, follow the flow through expenses and fees. Open **Pricing** to model a change or **Customers** to check who covers their costs. The project tabs keep the same project selected.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/project-dark.png">
-  <img src="images/project-light.png" alt="The page of one project: its cost this month, a chart with the forecast and the budget, the services it uses, and what belongs to it.">
-</picture>
+Scroll down for **What it uses**, budgets, fixed costs and assignments. The currency picker selects one series. If the detailed chart below uses a different currency, its heading names that currency.
 
 ### Add a project
 

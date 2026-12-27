@@ -1,36 +1,36 @@
 <h1><img src="docs/images/banner.png" alt="CostWire. Know what your apps cost."></h1>
 
-**CostWire shows what each of your apps costs.** It reads the bills of the services you use, such as OpenAI, Claude, AWS, Vercel and Twilio, and adds them up per app. You see what you spent, what the month will come to, and when prepaid credit runs out.
+**Know what your software costs. Discover what it could earn.**
 
-**What made the bill jump?** Open an unusual spending alert or compare two periods in **Spend → What changed**. Trace the difference to a project, account, model or key. When a provider reports quantities, CostWire can separate changes in usage from changes in unit price. [Try it in the terminal](docs/commands.md#why) with `costwire why --demo`.
-
-It is free and open source, and it runs on your own computer. There is no account to create, and you don't have to change the code of your apps.
+See what each project earns, trace its costs down to a provider or API key, and try a new subscription price before changing what you charge. CostWire runs on your computer. It's free and open source, with no code changes required.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.png">
-  <img src="docs/images/overview-light.png" alt="The overview: $477.46 spent this month, about $1,006 expected, a chart of the month, the cost of each project and service, what needs a look, and what is left on each balance.">
+  <img src="docs/images/overview-light.png" width="1280" height="850" alt="The demo shows $1,804 in sales, $477.46 in recorded expenses and $38.25 in fees. The $1,288.29 contribution is marked partial because some costs are missing.">
 </picture>
 
-*All pictures show the built-in demo. Its names and amounts are invented.*
+**Try a price change.** In the [browser demo](https://extrahigheffort-labs.github.io/costwire/demo/), open **Simulator → First month** and move Starter from $12 to $15. With 120 subscribers, the example adds $360 in sales and $349.56 in contribution after extra processing fees. Choose **Discard preview** to return to the original model. The demo uses invented data.
+
+**Where does the money go?** Follow sales through costs and fees in [Money flow](docs/using-costwire.md#overview). Compare two periods in **Spend → What changed** to see which projects, models or keys drove a change. Where providers report quantities, CostWire separates usage changes from price changes.
 
 **[Try the browser demo](https://extrahigheffort-labs.github.io/costwire/demo/) · [Download](#1-download-and-start) · [Let your agent set it up](#let-your-coding-agent-set-it-up) · [Getting started](docs/getting-started.md) · [How to use each page](docs/using-costwire.md) · [All guides](docs/README.md)**
 
 ## Quick start
 
-**Updating from an earlier version?** CostWire backs up and converts the database on first start. Keep that backup to [return to an older version](docs/installation.md#go-back-to-an-older-version).
+**Upgrading?** Version 0.1.12 follows 0.1.110 and uses the same database format. Select [v0.1.12](https://github.com/ExtraHighEffort-Labs/costwire/releases/tag/v0.1.12) explicitly because version sorters rank it below 0.1.110. [Back up before updating](docs/installation.md#update).
 
 ### Let your coding agent set it up
 
 Do you use Claude Code, Codex, Cursor or another coding agent on your computer? Paste this into it:
 
 ```text
-Set up CostWire on this computer. It is a local dashboard that shows what my API and cloud services cost per app.
-Repository: https://github.com/ExtraHighEffort-Labs/costwire (branch prod)
+Set up CostWire on this computer. It is a local dashboard that shows project costs, revenue and contribution.
+Repository: https://github.com/ExtraHighEffort-Labs/costwire (tag v0.1.12)
 
-If CostWire is already installed, stop and ask before upgrading. Explain the database conversion and verify a backup first.
+If CostWire is already installed, stop and ask before upgrading. Verify a backup first. Version 0.1.12 follows 0.1.110 and uses the same database format.
 
 1. Check that I have Git and Node.js 22.16 or newer. If something is missing, tell me and ask before you install it.
-2. Ask me which folder to use. Clone the repository there, then read README.md and docs/installation.md. There is nothing to build and no package to install.
+2. Ask me which folder to use. Clone the repository there at tag v0.1.12, then read README.md and docs/installation.md. There is nothing to build and no package to install.
 3. Start it in the background from that folder: node bin/costwire.mjs start --background
    If the port is taken, find out by what. Do not stop another program without asking me. Use --port with another number instead.
 4. Run node bin/costwire.mjs doctor and fix what it reports. Then give me the address of the dashboard.
@@ -46,13 +46,13 @@ Or do it yourself in a few minutes:
 
 ### 1. Download and start
 
-The newest version is **0.1.110**. You don't need to install anything else.
+The newest version is **0.1.12**. You don't need to install anything else.
 
 | Your computer | Download | Start it |
 |---|---|---|
-| Windows | [Windows, 64-bit](https://github.com/ExtraHighEffort-Labs/costwire/releases/download/v0.1.110/costwire-0.1.110-windows-x64.zip) · [Windows on ARM](https://github.com/ExtraHighEffort-Labs/costwire/releases/download/v0.1.110/costwire-0.1.110-windows-arm64.zip) | Right-click the file, choose **Extract All**, then double-click `CostWire.cmd` in the new folder |
-| Mac | [Apple silicon](https://github.com/ExtraHighEffort-Labs/costwire/releases/download/v0.1.110/costwire-0.1.110-macos-arm64.tar.gz) · [Intel](https://github.com/ExtraHighEffort-Labs/costwire/releases/download/v0.1.110/costwire-0.1.110-macos-x64.tar.gz) | In a terminal: `cd ~/Downloads`, `tar -xf costwire-*.tar*`, then `./costwire/costwire` |
-| Linux | [64-bit](https://github.com/ExtraHighEffort-Labs/costwire/releases/download/v0.1.110/costwire-0.1.110-linux-x64.tar.gz) · [ARM](https://github.com/ExtraHighEffort-Labs/costwire/releases/download/v0.1.110/costwire-0.1.110-linux-arm64.tar.gz) | The same as on a Mac |
+| Windows | [Windows, 64-bit](https://github.com/ExtraHighEffort-Labs/costwire/releases/download/v0.1.12/costwire-0.1.12-windows-x64.zip) · [Windows on ARM](https://github.com/ExtraHighEffort-Labs/costwire/releases/download/v0.1.12/costwire-0.1.12-windows-arm64.zip) | Right-click the file, choose **Extract All**, then double-click `CostWire.cmd` in the new folder |
+| Mac | [Apple silicon](https://github.com/ExtraHighEffort-Labs/costwire/releases/download/v0.1.12/costwire-0.1.12-macos-arm64.tar.gz) · [Intel](https://github.com/ExtraHighEffort-Labs/costwire/releases/download/v0.1.12/costwire-0.1.12-macos-x64.tar.gz) | In a terminal: `cd ~/Downloads`, `tar -xf costwire-*.tar*`, then `./costwire/costwire` |
+| Linux | [64-bit](https://github.com/ExtraHighEffort-Labs/costwire/releases/download/v0.1.12/costwire-0.1.12-linux-x64.tar.gz) · [ARM](https://github.com/ExtraHighEffort-Labs/costwire/releases/download/v0.1.12/costwire-0.1.12-linux-arm64.tar.gz) | The same as on a Mac |
 
 The dashboard opens. If it doesn't, go to http://localhost:4321. The Windows app is unsigned. [Verify your download](docs/installation.md#check-the-download) before opening it. [Steps for each system](docs/installation.md#without-node)
 
@@ -96,12 +96,13 @@ In CostWire, an app is a **project**. Costs that carry the same name at differen
 | Will I stay within my budget? | **Budgets** |
 | What do my servers, domains and subscriptions cost? | **Fixed costs** |
 | Does this app earn more than it costs? | **Revenue** |
+| How much should I charge? | [Simulator](docs/financial-tools.md#scenarios) |
+| Which costs could I cut? | **Savings Center** |
+| When are payments due? | **Calendar** |
 | Did something unusual happen? | **Alerts** |
 | What do I send to my accountant? | **Reports**, to print or as a CSV file |
 
-In this example, a Tuesday cost $81. Three clicks show why: images, made for one app.
-
-<img src="docs/images/demo.gif" alt="In the demo, a click on the tall bar of December 15 shows what the $81.35 was: 71% is image generation at OpenAI. The Projects tab shows whose it was: Clayframe, $65.47. A click on Clayframe shows $63.20 at OpenAI, sixteen times as much as the day before.">
+The [previous spending walkthrough](docs/images/demo.gif) shows how to trace a cost spike back to a single project. The new dashboard has a different layout.
 
 There is also a command line. `costwire report` prints the numbers in the terminal, and `costwire doctor` checks that everything is in order. [All commands](docs/commands.md)
 

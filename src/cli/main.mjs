@@ -21,6 +21,8 @@ import { accounts, report, sources } from './look.mjs';
 import { autostart, demo as showDemo, start, stop } from './run.mjs';
 import { why } from './why.mjs';
 import { plain, terminal } from './text.mjs';
+import { finance } from './finance.mjs';
+import { mcp } from '../mcp/stdio.mjs';
 
 const ISSUES = 'https://github.com/ExtraHighEffort-Labs/costwire/issues';
 
@@ -43,6 +45,14 @@ const JSON_OUT = { json: { about: 'Print it as JSON' } };
 /** args: how many words may follow. opens: 'look' never creates anything, 'write' does. */
 export const COMMANDS = {
   __proto__: null,
+  mcp: { about: 'Serve permitted financial tools on local stdin and stdout', run: mcp,
+    options: { ...DATA, permissions: { value: 'FILE', about: 'Project and tool grants as JSON' } } },
+  finance: {
+    usage: '[VIEW]', about: 'Show local planning data or simulate a JSON file', args: 1, run: finance,
+    options: { input: { value: 'FILE', about: 'Scenario JSON file' }, project: { value: 'ID', about: 'Project ID' },
+      cycle: { value: 'PERIOD', about: 'Closed week, month, quarter or year' },
+      currency: { value: 'CODE', about: 'Native currency' }, month: { value: 'YYYY-MM', about: 'Report month' }, ...DEMO, ...DATA },
+  },
   start: { about: 'Open the dashboard. "costwire" alone does the same', options: { ...PAGE, background: { about: 'Run without this terminal; stop it with "costwire stop"' }, log: { value: 'FILE', about: 'Write messages to this file' }, ...DATA }, run: start },
   stop: { about: 'Stop the one that is running', options: DATA, run: stop },
   demo: { about: 'Look around with invented data. Touches nothing of yours', options: { ...PAGE, now: DEMO.now }, run: showDemo },
@@ -105,7 +115,7 @@ export const COMMANDS = {
   autostart: { usage: 'on|off|status', about: 'Start CostWire when you sign in', args: 1, options: { port: PAGE.port, ...DATA }, run: autostart },
   doctor: { about: 'Check the data, the keys and the setup', options: { ...JSON_OUT, ...DATA }, run: doctor },
 };
-const GROUPS = [['Dashboard', ['start', 'stop', 'demo', 'autostart']], ['Look', ['report', 'why', 'accounts', 'sources']], ['Data', ['sync', 'import', 'backup', 'restore', 'doctor']]];
+const GROUPS = [['Dashboard', ['start', 'stop', 'demo', 'autostart']], ['Look', ['report', 'finance', 'mcp', 'why', 'accounts', 'sources']], ['Data', ['sync', 'import', 'backup', 'restore', 'doctor']]];
 
 // ---- Help ------------------------------------------------------------------------------------
 
@@ -223,6 +233,8 @@ export async function main(argv, { io = terminal(), env: given = process.env, mo
   let env = given;
   try {
     const { values, positionals } = readArguments(name, args);
+    // The MCP process must never discover account configuration or run ordinary startup.
+    if (name === 'mcp') return await mcp({ values });
     // Read after --data, because the folder can hold a settings file of its own.
     env = loadEnv(values.data ? { ...given, COSTWIRE_DATA_DIR: path.resolve(values.data) } : given);
     // Data of 0.1.0 comes first: the keys in the environment may be for the accounts in it.

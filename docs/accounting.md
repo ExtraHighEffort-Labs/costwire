@@ -374,6 +374,8 @@ Every charge is then converted at the rate of its own day. The original amount s
 
 Revenue is what your apps earn. It is optional, and stays hidden until there is some. It comes from Stripe or from what you enter.
 
+If you have never recorded revenue and have no provider revenue days, CostWire can show what you spent. It cannot tell whether you made a loss. The revenue API leaves sales and contribution unknown, including in project totals and monthly history.
+
 ```
 sales         = income − refunds − discounts − what you pass on (sellers, sales tax)
 net revenue   = sales − payment fees
@@ -390,6 +392,12 @@ break-even    = tracked costs ÷ (1 − payment fees ÷ sales)
 - As long as there are no sales, break-even is the costs plus the fees that were paid.
 - If the cost of a project is unknown, its contribution and margin are unknown too.
 - Revenue and costs without an exchange rate are named, and are in none of these amounts.
+
+## Financial planning and reconciliation
+
+The [financial tools](financial-tools.md) keep all hypothetical amounts outside the books. A monthly allocation divides a specified total between active customers without changing project totals. Calendar timing and accrual are different views. The invoice check compares independent statement lines against charges after credits, using stored service-day rates. It never adds a missing charge automatically.
+
+In the invented Solo example, ten subscribers at $10 bring in $100. Ten payments cost $15 in fees. Hosting and overhead cost $21. Paying users consume 20 units and four free users consume four. At $1 per unit this leaves $40, or 40%. With no growth or churn the twelve months leave $480. One additional subscriber contributes $6.50 before the next capacity step, so four cover the $25 of fixed and free-user costs.
 
 ## Rounding
 
